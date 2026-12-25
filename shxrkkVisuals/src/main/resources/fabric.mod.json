@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "shxrkkvisuals",
+  "version": "${version}",
+  "name": "shxrkkVisuals",
+  "environment": "client",
+  "mixins": ["shxrkkvisuals.mixins.json"],
+  "entrypoints": { "client": ["com.shxrkk.visuals.ShxrkkVisuals"] },
+  "depends": { "minecraft": "1.21.4", "fabricloader": ">=0.16.0", "fabric-api": "*", "java": ">=21" }
+}

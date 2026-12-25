@@ -1,0 +1,2 @@
+{ "required": true, "package": "com.shxrkk.visuals.mixin", "compatibilityLevel": "JAVA_21",
+  "client": ["SkyMixin"], "injectors": { "defaultRequire": 1 } }

@@ -1,0 +1,84 @@
+package com.shxrkk.visuals;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+
+public class Hud {
+    private static final int ACCENT = 0xFF55FFFF, WHITE = 0xFFFFFFFF, BG = 0x90000000;
+
+    public static void render(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.options.hudHidden || mc.getDebugHud().shouldShowDebugHud()) return;
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+
+        int y = 4;
+        if (Module.WATERMARK.enabled) y = line(ctx, "shxrkkVisuals", y, ACCENT);
+        if (Module.FPS.enabled) y = line(ctx, "FPS: " + mc.getCurrentFps(), y, WHITE);
+        if (Module.COORDS.enabled) {
+            String pos = String.format("XYZ: %d %d %d [%s]", mc.player.getBlockX(), mc.player.getBlockY(),
+                    mc.player.getBlockZ(), mc.player.getHorizontalFacing().asString());
+            line(ctx, pos, y, WHITE);
+        }
+
+        if (Module.ARRAY_LIST.enabled) {
+            int ay = 4;
+            for (Module m : Module.values()) {
+                if (!m.enabled) continue;
+                int tw = mc.textRenderer.getWidth(m.title);
+                ctx.fill(w - tw - 8, ay - 2, w, ay + 10, BG);
+                ctx.drawTextWithShadow(mc.textRenderer, m.title, w - tw - 4, ay, ACCENT);
+                ay += 12;
+            }
+        }
+
+        if (Module.KEYSTROKES.enabled) {
+            key(ctx, mc.options.forwardKey, "W", 26, h - 70, 20);
+            key(ctx, mc.options.leftKey, "A", 4, h - 48, 20);
+            key(ctx, mc.options.backKey, "S", 26, h - 48, 20);
+            key(ctx, mc.options.rightKey, "D", 48, h - 48, 20);
+            key(ctx, mc.options.jumpKey, "SPACE", 4, h - 26, 64);
+        }
+
+        if (Module.ARMOR.enabled) {
+            int x = w / 2 + 95;
+            for (ItemStack stack : mc.player.getArmorItems()) {
+                if (stack.isEmpty()) continue;
+                ctx.drawItem(stack, x, h - 20);
+                ctx.drawStackOverlay(mc.textRenderer, stack, x, h - 20);
+                x += 18;
+            }
+        }
+
+        if (Module.TARGET.enabled && mc.targetedEntity instanceof LivingEntity target) {
+            int x = w / 2 + 12, ty = h / 2 + 12;
+            float hp = Math.max(0, Math.min(1, target.getHealth() / target.getMaxHealth()));
+            ctx.fill(x, ty, x + 110, ty + 30, BG);
+            ctx.drawTextWithShadow(mc.textRenderer, target.getName(), x + 5, ty + 5, WHITE);
+            ctx.fill(x + 5, ty + 20, x + 105, ty + 25, 0xFF333333);
+            ctx.fill(x + 5, ty + 20, x + 5 + (int) (100 * hp), ty + 25, ACCENT);
+        }
+
+        if (Module.CROSSHAIR.enabled && mc.options.getPerspective().isFirstPerson()) {
+            int cx = w / 2, cy = h / 2;
+            ctx.fill(cx - 7, cy, cx - 2, cy + 1, ACCENT);
+            ctx.fill(cx + 3, cy, cx + 8, cy + 1, ACCENT);
+            ctx.fill(cx, cy - 7, cx + 1, cy - 2, ACCENT);
+            ctx.fill(cx, cy + 3, cx + 1, cy + 8, ACCENT);
+        }
+    }
+
+    private static int line(DrawContext ctx, String text, int y, int color) {
+        ctx.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, text, 4, y, color);
+        return y + 11;
+    }
+
+    private static void key(DrawContext ctx, KeyBinding key, String name, int x, int y, int width) {
+        boolean down = key.isPressed();
+        ctx.fill(x, y, x + width, y + 20, down ? ACCENT : BG);
+        ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, name,
+                x + width / 2, y + 6, WHITE);
+    }
+}
