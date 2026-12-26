@@ -161,7 +161,7 @@ public class MenuScreen extends Screen {
                 }
                 list.add(value("Сохранить в текущий", "»", true, null, button -> Plus.save()));
                 list.add(header("Новое"));
-                toggle(list, "W:notify", "Уведомления", Plus.notify(), null, () -> Plus.flip("notify", Plus.notify()));
+                toggle(list, "W:notify", "Уведомления", Plus.notifications(), null, () -> Plus.flip("notify", Plus.notifications()));
                 toggle(list, "W:hotbar", "Красивый хотбар", Plus.hotbar(), null, () -> Plus.flip("hotbar", Plus.hotbar()));
                 toggle(list, "W:cape", "Плащ Shxrkk", Plus.cape(), null, () -> Plus.flip("cape", Plus.cape()));
                 String[][] sounds = {{"menu", "Звук меню"}, {"hit", "Звук удара"}, {"kill", "Звук убийства"}};

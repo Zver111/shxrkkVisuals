@@ -44,7 +44,7 @@ public class Plus {
     private static Map<String, Boolean> before;
     private static LivingEntity attacked;
 
-    public static boolean notify() { return Config.get("new:notify", 1) == 1; }
+    public static boolean notifications() { return Config.get("new:notify", 1) == 1; }
     public static boolean hotbar() { return Config.get("new:hotbar", 0) == 1; }
     public static boolean cape() { return Config.get("new:cape", 1) == 1; }
     public static void flip(String key, boolean on) { Config.set("new:" + key, on ? 0 : 1); }
@@ -75,7 +75,7 @@ public class Plus {
         for (PvpFx p : PvpFx.values()) map.put("P:" + p.name(), new Flag(p.title, p.on(), p::toggle));
         for (Survival s : Survival.values()) map.put("S:" + s.name(), new Flag(s.title, s.on(), s::toggle));
         for (Extra e : Extra.values()) map.put("X:" + e.name(), new Flag(e.title, e.on(), e::toggle));
-        map.put("W:notify", new Flag("Уведомления", notify(), () -> flip("notify", notify())));
+        map.put("W:notify", new Flag("Уведомления", notifications(), () -> flip("notify", notifications())));
         map.put("W:hotbar", new Flag("Красивый хотбар", hotbar(), () -> flip("hotbar", hotbar())));
         map.put("W:cape", new Flag("Плащ", cape(), () -> flip("cape", cape())));
         return map;
@@ -85,7 +85,7 @@ public class Plus {
 
     public static void load(int index) {
         Config.set("profile", index);
-        Set<String> on = Set.of(Config.P.getProperty("full" + index, PRESETS[index]).split(" "));
+        Set<String> on = new HashSet<>(Arrays.asList(Config.P.getProperty("full" + index, PRESETS[index]).split(" ")));
         flags().forEach((id, flag) -> { if (flag.on() != on.contains(id)) flag.flip().run(); });
         before = null;
         note("Профиль: " + PROFILES[index]);
@@ -163,7 +163,7 @@ public class Plus {
 
         long time = System.currentTimeMillis();
         notes.removeIf(n -> time - n.time() > 2500);
-        if (!notify()) return;
+        if (!notifications()) return;
         int y = h - 70;
         for (Note n : notes) {
             long age = time - n.time();
