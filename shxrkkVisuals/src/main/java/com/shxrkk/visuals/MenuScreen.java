@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render", "Руки", "PvP"};
+    private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render", "Руки", "PvP", "Эффекты"};
     private static final int PANEL = 0xF0121218, ROW = 0xFF1E1E28,
             HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99;
     private static int tab;
@@ -23,8 +23,11 @@ public class MenuScreen extends Screen {
         if (tab == 3) return new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109};
         if (tab == 4) return new int[]{200, 201, 202, 203};
         if (tab == 5) return new int[]{20, 300, 14, 15, 16, 17, 18, 19};
+        if (tab == 6) return new int[]{400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411};
         return new int[]{-1, -2, -3, -4, -5, -6, -8};
     }
+
+    private int step() { return tab == 6 ? 16 : 19; }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -35,10 +38,10 @@ public class MenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, "shxrkkVisuals", x + 10, y + 12, Theme.color());
 
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 36 + i * 20;
+            int ty = y + 36 + i * 18;
             if (i == tab) {
-                ctx.fill(x + 6, ty, x + 86, ty + 18, ROW);
-                ctx.fill(x + 6, ty, x + 8, ty + 18, Theme.color());
+                ctx.fill(x + 6, ty, x + 86, ty + 16, ROW);
+                ctx.fill(x + 6, ty, x + 8, ty + 16, Theme.color());
             }
             ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 5, i == tab ? WHITE : GRAY);
         }
@@ -54,13 +57,18 @@ public class MenuScreen extends Screen {
 
         int[] rows = rows();
         for (int i = 0; i < rows.length; i++) {
-            int rx = x + 96, ry = y + 36 + i * 19;
-            boolean hover = mouseX >= rx && mouseX < x + 312 && mouseY >= ry && mouseY < ry + 18;
-            ctx.fill(rx, ry, x + 312, ry + 18, hover ? HOVER : ROW);
+            int rx = x + 96, ry = y + 36 + i * step();
+            boolean hover = mouseX >= rx && mouseX < x + 312 && mouseY >= ry && mouseY < ry + step() - 1;
+            ctx.fill(rx, ry, x + 312, ry + step() - 1, hover ? HOVER : ROW);
             int id = rows[i];
             String name, value;
             int color;
-            if (id == 300) {
+            if (id >= 400) {
+                Fx fx = Fx.values()[id - 400];
+                name = fx.title;
+                value = fx.on() ? "ВКЛ" : "ВЫКЛ";
+                color = fx.on() ? Theme.color() : GRAY;
+            } else if (id == 300) {
                 name = "Свап";
                 value = AutoSwap.pairName();
                 color = Theme.color();
@@ -91,8 +99,8 @@ public class MenuScreen extends Screen {
                 name += " [" + net.minecraft.client.util.InputUtil.fromKeyCode(Config.get(bindId(id), -1), 0)
                         .getLocalizedText().getString() + "]";
             }
-            ctx.drawTextWithShadow(textRenderer, name, rx + 8, ry + 5, WHITE);
-            ctx.drawTextWithShadow(textRenderer, value, x + 304 - textRenderer.getWidth(value), ry + 5, color);
+            ctx.drawTextWithShadow(textRenderer, name, rx + 8, ry + (step() - 9) / 2 + 1, WHITE);
+            ctx.drawTextWithShadow(textRenderer, value, x + 304 - textRenderer.getWidth(value), ry + (step() - 9) / 2 + 1, color);
         }
     }
 
@@ -118,22 +126,24 @@ public class MenuScreen extends Screen {
             return true;
         }
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 36 + i * 20;
-            if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= ty && mouseY < ty + 18) {
+            int ty = y + 36 + i * 18;
+            if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= ty && mouseY < ty + 16) {
                 tab = i;
                 return true;
             }
         }
         int[] rows = rows();
         for (int i = 0; i < rows.length; i++) {
-            int ry = y + 36 + i * 19;
-            if (mouseX < x + 96 || mouseX >= x + 312 || mouseY < ry || mouseY >= ry + 18) continue;
+            int ry = y + 36 + i * step();
+            if (mouseX < x + 96 || mouseX >= x + 312 || mouseY < ry || mouseY >= ry + step() - 1) continue;
             int id = rows[i];
             if (button == 2) {
                 waiting = bindId(id);
                 return true;
             }
-            if (id == 300) {
+            if (id >= 400) {
+                Fx.values()[id - 400].toggle();
+            } else if (id == 300) {
                 AutoSwap.nextPair();
             } else if (id >= 200) {
                 String key = "vm" + (id - 200);

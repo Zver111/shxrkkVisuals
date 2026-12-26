@@ -13,8 +13,10 @@ import org.lwjgl.glfw.GLFW;
 
 // Одно нажатие = один обмен предмета во второй руке
 public class AutoSwap {
-    private static final String[] NAMES = {"Тотем/Сфера"};
+    private static final String[] NAMES = {"Талисман/Талисман", "Сфера/Сфера", "Талисман/Сфера"};
     private static final Item[][] PAIRS = {
+            {Items.TOTEM_OF_UNDYING, Items.TOTEM_OF_UNDYING},
+            {Items.PLAYER_HEAD, Items.PLAYER_HEAD},
             {Items.TOTEM_OF_UNDYING, Items.PLAYER_HEAD}
     };
 

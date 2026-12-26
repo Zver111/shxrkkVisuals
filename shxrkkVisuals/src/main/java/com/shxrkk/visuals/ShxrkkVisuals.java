@@ -36,6 +36,7 @@ public class ShxrkkVisuals implements ClientModInitializer {
             FreeLook.tick(mc, freeLook.isPressed());
         });
         AutoSwap.register();
+        Effects.register();
         HudLayout.load();
         NoRender.load();
         Skins.load();
