@@ -103,11 +103,18 @@ public class MenuScreen extends Screen {
     private void tiles(List<Entry> list, String key, String[] names, int selected, String prefix, ItemStack plain) {
         for (int i = 0; i < names.length; i++) {
             int id = i;
-            String icon = i == 0 ? null : prefix.equals("sword") ? Models.file(i) : prefix + i;
+            String icon = i == 0 || prefix.equals("pvp") ? null : prefix.equals("sword") ? Models.file(i) : prefix + i;
             list.add(new Entry(Kind.TILE, names[i], "", i == selected, null, button -> {
                 Config.set(key, id);
+                // обычный набор и PvP-скин на одном предмете не смешиваются
+                if (id > 0 && key.equals("model")) Config.set("pvpSword", 0);
+                if (id > 0 && key.equals("mace")) Config.set("pvpMace", 0);
+                if (id > 0 && key.equals("armorset")) Config.set("pvpArmor", 0);
+                if (id > 0 && key.equals("pvpSword")) Config.set("model", 0);
+                if (id > 0 && key.equals("pvpMace")) Config.set("mace", 0);
+                if (id > 0 && key.equals("pvpArmor")) Config.set("armorset", 0);
                 texturesChanged = true;
-            }, icon, i == 0 ? plain : null, 0));
+            }, icon, i == 0 || prefix.equals("pvp") ? plain : null, 0));
         }
     }
 
@@ -122,6 +129,13 @@ public class MenuScreen extends Screen {
                         new ItemStack(Items.TOTEM_OF_UNDYING));
                 else tiles(list, "armorset", Sets.ARMOR, Sets.armor(), "armor",
                         new ItemStack(Items.DIAMOND_CHESTPLATE));
+                if (group != 2) {
+                    String key = group == 0 ? "pvpSword" : group == 1 ? "pvpMace" : "pvpArmor";
+                    ItemStack item = new ItemStack(group == 0 ? Items.NETHERITE_SWORD
+                            : group == 1 ? Items.MACE : Items.NETHERITE_CHESTPLATE);
+                    list.add(header("PvP скины"));
+                    tiles(list, key, PvpSkins.NAMES, Config.get(key, 0), "pvp", item);
+                }
             }
             case THEME -> {
                 flag(list, "Всё в цвет темы", "sync", Theme.sync());

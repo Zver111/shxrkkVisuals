@@ -17,7 +17,8 @@
     "ViewModelMixin",
     "ZoomMixin",
     "TotemMixin",
-    "FogMixin"
+    "FogMixin",
+    "TitleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

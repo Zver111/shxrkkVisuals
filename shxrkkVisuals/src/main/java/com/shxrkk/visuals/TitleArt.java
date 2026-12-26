@@ -5,9 +5,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.TitleScreen;
 
-// Акула и подпись в главном меню
+// Подводное главное меню с акулами
 public class TitleArt {
-    // B - спина, W - брюхо, E - глаз, T - зубы
     private static final String[] SHARK = {
             "...........BB...........",
             "..........BBB...........",
@@ -25,33 +24,76 @@ public class TitleArt {
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (screen instanceof TitleScreen)
-                ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> draw(ctx));
+                ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> logo(ctx));
         });
     }
 
-    private static void draw(DrawContext ctx) {
+    // рисуется вместо панорамы, позади кнопок
+    public static void background(DrawContext ctx) {
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+        double time = System.currentTimeMillis() % 1_000_000 / 1000.0;
+        ctx.fillGradient(0, 0, w, h, 0xFF0B3A63, 0xFF01040A);
+        for (int i = 0; i < 6; i++) {          // лучи света
+            double top = w * (i + 0.5) / 6 + Math.sin(time * 0.4 + i) * 20;
+            for (int y = 0; y < h * 3 / 4; y += 4) {
+                int x = (int) (top + y * 0.35);
+                int alpha = (int) (26 * (1 - y / (h * 0.75)));
+                ctx.fill(x, y, x + 10 + y / 12, y + 4, alpha << 24 | 0x9FE8FF);
+            }
+        }
+        shark(ctx, (time * 14) % (w + 200) - 100, h * 0.18, 2, 0x70);
+        shark(ctx, (time * 24 + 300) % (w + 300) - 150, h * 0.72, 3, 0xA0);
+        shark(ctx, (time * 9 + 600) % (w + 160) - 80, h * 0.48, 1, 0x50);
+        for (int i = 0; i < 45; i++) {         // пузыри
+            double speed = 12 + i % 7 * 5;
+            int y = h - (int) ((time * speed + i * 97) % (h + 10));
+            int x = (int) ((i * 137) % w + Math.sin(time + i) * 6);
+            int size = 1 + i % 3;
+            ctx.fill(x, y, x + size, y + size, 0x66CFF4FF);
+        }
+        for (int i = 0; i < w / 14; i++) {     // водоросли
+            int tall = 18 + i * 29 % 40;
+            for (int j = 0; j < tall; j += 3) {
+                int x = i * 14 + (int) (Math.sin(time * 1.3 + i + j * 0.09) * j / 8);
+                ctx.fill(x, h - j - 3, x + 3, h - j, 0xCC0D4F3C);
+            }
+        }
+        ctx.fillGradient(0, h - 30, w, h, 0x00000000, 0xDD000000);
+    }
+
+    private static void shark(DrawContext ctx, double sx, double sy, int size, int alpha) {
+        double time = System.currentTimeMillis() % 1_000_000 / 1000.0;
+        for (int row = 0; row < SHARK.length; row++) {
+            for (int col = 0; col < SHARK[row].length(); col++) {
+                int color = switch (SHARK[row].charAt(col)) {
+                    case 'B' -> Theme.color() & 0xFFFFFF;
+                    case 'W', 'T' -> 0xEAF6FF;
+                    case 'E' -> 0x10141A;
+                    default -> -1;
+                };
+                if (color < 0) continue;
+                int x = (int) sx + col * size;       // хвост качается сильнее головы
+                int y = (int) (sy + row * size + Math.sin(time * 5 + col * 0.25) * size * (24 - col) / 16.0);
+                ctx.fill(x, y, x + size, y + size, alpha << 24 | color);
+            }
+        }
+    }
+
+    private static void logo(DrawContext ctx) {
         var font = MinecraftClient.getInstance().textRenderer;
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
         int side = w / 2 - 110;                 // свободное место слева от кнопок
         if (side < 60) return;
-        int size = Math.max(2, Math.min(5, side / 28));
-        int x = (side - 24 * size) / 2 + 4;
-        int y = h / 2 - 6 * size + (int) (Math.sin(System.currentTimeMillis() / 400.0) * 3);
-
-        for (int row = 0; row < SHARK.length; row++) {
-            for (int col = 0; col < SHARK[row].length(); col++) {
-                int color = switch (SHARK[row].charAt(col)) {
-                    case 'B' -> Theme.color();
-                    case 'W', 'T' -> 0xFFEAF6FF;
-                    case 'E' -> 0xFF10141A;
-                    default -> 0;
-                };
-                if (color != 0)
-                    ctx.fill(x + col * size, y + row * size, x + (col + 1) * size, y + (row + 1) * size, color);
-            }
-        }
-        int center = x + 12 * size;
-        ctx.drawCenteredTextWithShadow(font, "Shxrkk Visuals", center, y + 12 * size, Theme.color());
-        ctx.drawCenteredTextWithShadow(font, "made by alksasj123", center, y + 12 * size + 12, 0xFFAAAAAA);
+        float scale = Math.min(3f, (side - 8) / (float) font.getWidth("SHXRKK"));
+        int y = h / 2 - 30;
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(side / 2f + 4, y, 0);
+        ctx.getMatrices().scale(scale, scale, 1);
+        ctx.drawCenteredTextWithShadow(font, "SHXRKK", 0, 0, Theme.color());
+        ctx.drawCenteredTextWithShadow(font, "VISUALS", 0, 11, 0xFFFFFFFF);
+        ctx.getMatrices().pop();
+        int line = y + (int) (23 * scale);
+        ctx.fill(side / 2 - 30, line, side / 2 + 38, line + 1, Theme.color());
+        ctx.drawCenteredTextWithShadow(font, "made by alkasj123", side / 2 + 4, line + 6, 0xFFAAC4D8);
     }
 }

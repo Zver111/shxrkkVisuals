@@ -76,6 +76,7 @@ public class Skins {
             Totems.write(root);
             Tint.write(root);
             Sets.write(root);
+            PvpSkins.write(root);
         } catch (IOException e) {
             e.printStackTrace();
             return;
