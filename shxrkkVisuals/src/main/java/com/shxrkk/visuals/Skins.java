@@ -59,6 +59,7 @@ public class Skins {
                 if (choice[7] > 0) Files.writeString(meta, "{\"animation\":{}}");
                 else Files.deleteIfExists(meta);
             }
+            Models.write(root);
         } catch (IOException e) {
             e.printStackTrace();
             return;

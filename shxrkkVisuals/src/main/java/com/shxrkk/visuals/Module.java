@@ -8,7 +8,7 @@ import java.util.Properties;
 public enum Module {
     WATERMARK("Watermark"), ARRAY_LIST("ArrayList"), FPS("FPS"), COORDS("Coords"),
     KEYSTROKES("Keystrokes"), ARMOR("ArmorHUD"), TARGET("TargetHUD"),
-    CROSSHAIR("Crosshair"), HIT_PARTICLES("HitParticles"), CHINA_HAT("ChinaHat"), INVENTORY("Inventory"), DOWN_SWING("DownSwing"), POTIONS("PotionHUD"), CPS("CPS"),
+    CROSSHAIR("Crosshair"), HIT_PARTICLES("HitParticles"), CHINA_HAT("ChinaHat"), INVENTORY("Inventory"), DOWN_SWING("Swing Animation"), POTIONS("PotionHUD"), CPS("CPS"),
     HITMARKER("HitMarker"), LOW_HP("LowHP"), ITEM_COUNT("ItemCounter"), DURABILITY("Прочность"),
     PING("Ping"), COMPASS("Компас"), AUTOSWAP("AutoSwap");
 

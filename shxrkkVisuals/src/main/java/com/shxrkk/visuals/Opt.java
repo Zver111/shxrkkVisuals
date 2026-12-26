@@ -23,6 +23,7 @@ public class Opt {
         String n = key.substring(2);
         if (" CROSSHAIR CHINA_HAT JUMP TRAIL TARGET_RING HALO ORBS SLOT WINGS PULSE SPIRAL MARK ".contains(" " + n + " "))
             list.add(new Def("color", "Цвет", 0, 6, 0, 1));
+        if (n.equals("DOWN_SWING")) list.add(new Def("anim", "Анимация", 0, 3, 0, 1));
         switch (n) {
             case "CROSSHAIR" -> {
                 list.add(new Def("size", "Длина", 2, 12, 5, 1));
@@ -45,6 +46,7 @@ public class Opt {
         int v = get(key, d.name(), d.def());
         if (d.name().equals("color")) return COLOR_NAMES[v];
         if (d.name().equals("type")) return PARTICLES[v];
+        if (d.name().equals("anim")) return new String[]{"вниз", "рубящий", "тычок", "вращение"}[v];
         return "" + v;
     }
 

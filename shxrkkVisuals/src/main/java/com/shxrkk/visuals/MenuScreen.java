@@ -8,7 +8,7 @@ import java.util.*;
 import java.util.function.IntConsumer;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"HUD", "Визуалы", "Эффекты", "PvP", "Скины", "No Render", "Руки"};
+    private static final String[] TABS = {"HUD", "Визуалы", "Эффекты", "PvP", "Скины", "No Render", "Руки", "Мечи"};
     private static final int PANEL = 0xF0121218, ROW = 0xFF1E1E28, SUB = 0xFF17171F,
             HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99, VISIBLE = 9;
     private static int tab, scroll;
@@ -85,6 +85,16 @@ public class MenuScreen extends Screen {
                         NoRender.save();
                     });
             }
+            case 7 -> {
+                for (int i = 0; i < Models.NAMES.length; i++) {
+                    int id = i;
+                    boolean on = Models.selected() == i;
+                    rows.add(new Row(Models.NAMES[i], on ? "✔ выбрано" : "выбрать", on, false, null, button -> {
+                        Config.set("model", id);
+                        texturesChanged = true;
+                    }));
+                }
+            }
             default -> {
                 String[] axes = {"X", "Y", "Z", "Размер"};
                 for (String hand : new String[]{"M", "O"}) {
@@ -121,12 +131,12 @@ public class MenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, "ПКМ: настройки, колесо: бинд", x + 96, y + 12, GRAY);
 
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 30 + i * 18;
+            int ty = y + 30 + i * 16;
             if (i == tab) {
-                ctx.fill(x + 6, ty, x + 86, ty + 16, ROW);
-                ctx.fill(x + 6, ty, x + 8, ty + 16, Theme.color());
+                ctx.fill(x + 6, ty, x + 86, ty + 14, ROW);
+                ctx.fill(x + 6, ty, x + 8, ty + 14, Theme.color());
             }
-            ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 4, i == tab ? WHITE : GRAY);
+            ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 3, i == tab ? WHITE : GRAY);
         }
         button(ctx, 162, "Буст FPS", 0xFF55FF55);
         button(ctx, 186, "Двигать HUD", Theme.color());
@@ -172,7 +182,7 @@ public class MenuScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         for (int i = 0; i < TABS.length; i++)
-            if (over(mx, my, 6, 30 + i * 18, 86, 46 + i * 18)) {
+            if (over(mx, my, 6, 30 + i * 16, 86, 44 + i * 16)) {
                 tab = i;
                 scroll = 0;
                 open = null;

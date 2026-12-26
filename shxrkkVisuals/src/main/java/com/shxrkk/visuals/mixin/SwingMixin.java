@@ -33,8 +33,23 @@ public class SwingMixin {
     private void shxrkk$swingDown(MatrixStack matrices, Arm arm, float ignored, CallbackInfo ci) {
         if (!Module.DOWN_SWING.enabled) return;
         float power = MathHelper.sin(MathHelper.sqrt(shxrkk$progress) * (float) Math.PI);
-        matrices.translate(0f, -0.2f * power, 0f);
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-60f * power));
+        float side = arm == Arm.RIGHT ? 1f : -1f;
+        switch (com.shxrkk.visuals.Opt.get("M:DOWN_SWING", "anim", 0)) {
+            case 1 -> {   // рубящий
+                matrices.translate(0f, 0.1f * power, -0.1f * power);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-100f * power));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-20f * side * power));
+            }
+            case 2 -> {   // тычок
+                matrices.translate(0f, 0.05f * power, -0.6f * power);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-15f * power));
+            }
+            case 3 -> matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(360f * side * shxrkk$progress));
+            default -> {
+                matrices.translate(0f, -0.2f * power, 0f);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-60f * power));
+            }
+        }
         ci.cancel();
     }
 }
