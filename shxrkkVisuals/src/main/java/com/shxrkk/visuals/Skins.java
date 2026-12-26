@@ -11,10 +11,10 @@ import java.nio.file.*;
 import java.util.*;
 
 public class Skins {
-    public static final String[] COLORS = {"обычный", "красный", "фиолет", "бирюза"};
+    public static final String[] COLORS = {"обычный", "красный", "фиолет", "бирюза", "золото", "зелёный", "розовый"};
     public static final String[] NAMES = {"Шлем", "Нагрудник", "Штаны", "Ботинки",
-            "Алмазный меч", "Незерит. меч", "Небо"};
-    private static final int[] RGB = {-1, 0xFF3C3C, 0xB450FF, 0x50FFFF};
+            "Алмазный меч", "Незерит. меч", "Небо", "Огонь"};
+    private static final int[] RGB = {-1, 0xFF3C3C, 0xB450FF, 0x50FFFF, 0xFFC832, 0x50FF6E, 0xFF6EC7};
     public static final int[] choice = new int[NAMES.length];
     private static final String PACK = "shxrkk_custom";
 
@@ -50,6 +50,11 @@ public class Skins {
                         (x, y) -> y < 16 ? choice[0] : x < 16 ? choice[3] : choice[1]);
                 paint(root, "textures/entity/equipment/humanoid_leggings/" + mat + ".png",
                         (x, y) -> choice[2]);
+            }
+            for (String fire : new String[]{"textures/block/fire_0.png", "textures/block/fire_1.png"}) {
+                paint(root, fire, (x, y) -> choice[7]);
+                // без этого файла огонь перестанет двигаться
+                Files.writeString(root.resolve("assets/minecraft/" + fire + ".mcmeta"), "{\"animation\":{}}");
             }
         } catch (IOException e) {
             e.printStackTrace();
