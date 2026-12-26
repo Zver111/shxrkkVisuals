@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render", "Руки"};
+    private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render", "Руки", "PvP"};
     private static final int PANEL = 0xF0121218, ROW = 0xFF1E1E28,
             HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99;
     private static int tab;
@@ -22,6 +22,7 @@ public class MenuScreen extends Screen {
         if (tab == 1) return new int[]{7, 8, 9, 11, -7};
         if (tab == 3) return new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109};
         if (tab == 4) return new int[]{200, 201, 202, 203};
+        if (tab == 5) return new int[]{20, 300, 14, 15, 16, 17, 18, 19};
         return new int[]{-1, -2, -3, -4, -5, -6, -8};
     }
 
@@ -34,12 +35,12 @@ public class MenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, "shxrkkVisuals", x + 10, y + 12, Theme.color());
 
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 36 + i * 24;
+            int ty = y + 36 + i * 20;
             if (i == tab) {
-                ctx.fill(x + 6, ty, x + 86, ty + 20, ROW);
-                ctx.fill(x + 6, ty, x + 8, ty + 20, Theme.color());
+                ctx.fill(x + 6, ty, x + 86, ty + 18, ROW);
+                ctx.fill(x + 6, ty, x + 8, ty + 18, Theme.color());
             }
-            ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 6, i == tab ? WHITE : GRAY);
+            ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 5, i == tab ? WHITE : GRAY);
         }
 
         ctx.fill(x + 6, y + 190, x + 86, y + 212, HOVER);
@@ -59,7 +60,11 @@ public class MenuScreen extends Screen {
             int id = rows[i];
             String name, value;
             int color;
-            if (id >= 200) {
+            if (id == 300) {
+                name = "Свап";
+                value = AutoSwap.pairName();
+                color = Theme.color();
+            } else if (id >= 200) {
                 name = HANDS[id - 200];
                 value = "" + Config.get("vm" + (id - 200), 0);
                 color = Theme.color();
@@ -113,8 +118,8 @@ public class MenuScreen extends Screen {
             return true;
         }
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 36 + i * 24;
-            if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= ty && mouseY < ty + 20) {
+            int ty = y + 36 + i * 20;
+            if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= ty && mouseY < ty + 18) {
                 tab = i;
                 return true;
             }
@@ -128,7 +133,9 @@ public class MenuScreen extends Screen {
                 waiting = bindId(id);
                 return true;
             }
-            if (id >= 200) {
+            if (id == 300) {
+                AutoSwap.nextPair();
+            } else if (id >= 200) {
                 String key = "vm" + (id - 200);
                 Config.set(key, Math.max(-5, Math.min(5, Config.get(key, 0) + (button == 1 ? -1 : 1))));
             } else if (id >= 100) {

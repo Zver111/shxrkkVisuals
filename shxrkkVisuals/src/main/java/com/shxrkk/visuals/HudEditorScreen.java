@@ -15,10 +15,10 @@ public class HudEditorScreen extends Screen {
     private int[] box(int i) {
         int[] b = switch (i) {
             case 0 -> new int[]{2, 2, 130, 36};
-            case 1 -> new int[]{width - 92, 2, 90, 170};
+            case 1 -> new int[]{width - 92, 2, 90, 232};
             case 2 -> new int[]{4, height - 84, 64, 78};
             case 3 -> new int[]{width / 2 + 95, height - 74, 42, 72};
-            case 4 -> new int[]{width / 2 + 12, height / 2 + 12, 110, 30};
+            case 4 -> new int[]{width / 2 + 12, height / 2 + 12, 130, 34};
             case 6 -> new int[]{4, height / 2 - 60, 130, 80};
             default -> new int[]{width / 2 - 82, height - 118, 164, 56};
         };

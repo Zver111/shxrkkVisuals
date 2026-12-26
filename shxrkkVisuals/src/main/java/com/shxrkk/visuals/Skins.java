@@ -44,17 +44,20 @@ public class Skins {
                     "{\"pack\":{\"pack_format\":46,\"description\":\"shxrkkVisuals\"}}");
             for (String mat : new String[]{"diamond", "netherite"}) {
                 int sword = choice[mat.equals("diamond") ? 4 : 5];
-                paint(root, "textures/item/" + mat + "_sword.png", (x, y) -> sword);
+                paint(root, "textures/item/" + mat + "_sword.png", (x, y) -> sword, sword > 0);
                 // На одной текстуре: шлем сверху, ботинки слева снизу, нагрудник справа снизу
                 paint(root, "textures/entity/equipment/humanoid/" + mat + ".png",
-                        (x, y) -> y < 16 ? choice[0] : x < 16 ? choice[3] : choice[1]);
+                        (x, y) -> y < 16 ? choice[0] : x < 16 ? choice[3] : choice[1],
+                        choice[0] + choice[1] + choice[3] > 0);
                 paint(root, "textures/entity/equipment/humanoid_leggings/" + mat + ".png",
-                        (x, y) -> choice[2]);
+                        (x, y) -> choice[2], choice[2] > 0);
             }
             for (String fire : new String[]{"textures/block/fire_0.png", "textures/block/fire_1.png"}) {
-                paint(root, fire, (x, y) -> choice[7]);
+                paint(root, fire, (x, y) -> choice[7], choice[7] > 0);
                 // без этого файла огонь перестанет двигаться
-                Files.writeString(root.resolve("assets/minecraft/" + fire + ".mcmeta"), "{\"animation\":{}}");
+                Path meta = root.resolve("assets/minecraft/" + fire + ".mcmeta");
+                if (choice[7] > 0) Files.writeString(meta, "{\"animation\":{}}");
+                else Files.deleteIfExists(meta);
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -73,7 +76,12 @@ public class Skins {
 
     private interface Picker { int at(int x, int y); }
 
-    private static void paint(Path root, String path, Picker picker) throws IOException {
+    private static void paint(Path root, String path, Picker picker, boolean used) throws IOException {
+        // цвет не выбран: удаляем файл, чтобы работали другие ресурспаки
+        if (!used) {
+            Files.deleteIfExists(root.resolve("assets/minecraft/" + path));
+            return;
+        }
         var source = MinecraftClient.getInstance().getDefaultResourcePack()
                 .open(ResourceType.CLIENT_RESOURCES, Identifier.ofVanilla(path));
         if (source == null) throw new IOException("Нет текстуры " + path);

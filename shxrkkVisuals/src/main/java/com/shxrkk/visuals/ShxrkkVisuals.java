@@ -20,6 +20,8 @@ import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
 public class ShxrkkVisuals implements ClientModInitializer {
+    public static boolean spawningHit;
+
     @Override
     public void onInitializeClient() {
         Module.load();
@@ -33,6 +35,7 @@ public class ShxrkkVisuals implements ClientModInitializer {
             Binds.tick(mc);
             FreeLook.tick(mc, freeLook.isPressed());
         });
+        AutoSwap.register();
         HudLayout.load();
         NoRender.load();
         Skins.load();
@@ -47,8 +50,19 @@ public class ShxrkkVisuals implements ClientModInitializer {
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> Hud.render(ctx));
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (world.isClient && Module.HIT_PARTICLES.enabled) {
-                MinecraftClient.getInstance().particleManager.addEmitter(entity, ParticleTypes.END_ROD);
+            if (!world.isClient) return ActionResult.PASS;
+            PvpHud.lastHit = System.currentTimeMillis();
+            if (Module.HIT_PARTICLES.enabled) {
+                var particles = MinecraftClient.getInstance().particleManager;
+                var random = world.random;
+                spawningHit = true;
+                for (int i = 0; i < 16; i++) {
+                    particles.addParticle(ParticleTypes.END_ROD,
+                            entity.getX(), entity.getBodyY(0.5), entity.getZ(),
+                            random.nextGaussian() * 0.12, random.nextGaussian() * 0.12,
+                            random.nextGaussian() * 0.12);
+                }
+                spawningHit = false;
             }
             return ActionResult.PASS;
         });

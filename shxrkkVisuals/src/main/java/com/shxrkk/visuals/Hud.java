@@ -33,12 +33,15 @@ public class Hud {
         push(ctx, 1);
         if (Module.ARRAY_LIST.enabled) {
             int ay = 4;
-            for (Module m : Module.values()) {
-                if (!m.enabled) continue;
+            var list = new java.util.ArrayList<>(java.util.List.of(Module.values()));
+            list.removeIf(m -> !m.enabled);
+            list.sort((a, b) -> mc.textRenderer.getWidth(b.title) - mc.textRenderer.getWidth(a.title));
+            for (Module m : list) {
                 int tw = mc.textRenderer.getWidth(m.title);
-                ctx.fill(w - tw - 8, ay - 2, w, ay + 10, BG);
+                ctx.fill(w - tw - 8, ay - 2, w, ay + 9, BG);
+                ctx.fill(w - 2, ay - 2, w, ay + 9, Theme.color());
                 ctx.drawTextWithShadow(mc.textRenderer, m.title, w - tw - 4, ay, Theme.color());
-                ay += 12;
+                ay += 11;
             }
         }
 
@@ -75,7 +78,7 @@ public class Hud {
         push(ctx, 5);
         if (Module.INVENTORY.enabled) {
             int ix = w / 2 - 82, iy = h - 118;
-            ctx.fill(ix, iy, ix + 164, iy + 56, BG);
+            PvpHud.panel(ctx, ix, iy, 164, 56);
             for (int i = 0; i < 27; i++) {
                 ItemStack stack = mc.player.getInventory().getStack(i + 9);
                 int sx = ix + 2 + (i % 9) * 18, sy = iy + 2 + (i / 9) * 18;
@@ -87,12 +90,7 @@ public class Hud {
 
         push(ctx, 4);
         if (Module.TARGET.enabled && mc.targetedEntity instanceof LivingEntity target) {
-            int x = w / 2 + 12, ty = h / 2 + 12;
-            float hp = Math.max(0, Math.min(1, target.getHealth() / target.getMaxHealth()));
-            ctx.fill(x, ty, x + 110, ty + 30, BG);
-            ctx.drawTextWithShadow(mc.textRenderer, target.getName(), x + 5, ty + 5, WHITE);
-            ctx.fill(x + 5, ty + 20, x + 105, ty + 25, 0xFF333333);
-            ctx.fill(x + 5, ty + 20, x + 5 + (int) (100 * hp), ty + 25, Theme.color());
+            PvpHud.target(ctx, target, w / 2 + 12, h / 2 + 12);
         }
 
         ctx.getMatrices().pop();
@@ -124,6 +122,8 @@ public class Hud {
             }
             ctx.getMatrices().pop();
         }
+
+        PvpHud.render(ctx, mc, w, h);
 
         if (Module.CROSSHAIR.enabled && mc.options.getPerspective().isFirstPerson()) {
             int cx = w / 2, cy = h / 2;
