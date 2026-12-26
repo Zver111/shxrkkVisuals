@@ -69,6 +69,10 @@ public class MenuScreen extends Screen {
         List<Row> rows = new ArrayList<>();
         switch (tab) {
             case 0 -> {
+                rows.add(new Row("— Выживание —", "", false, false, null, button -> {}));
+                for (Survival s : Survival.values())
+                    toggle(rows, "S:" + s.name(), s.title, s.on(), "S:" + s.name(), s::toggle);
+                rows.add(new Row("— HUD —", "", false, false, null, button -> {}));
                 modules(rows, 0, 1, 2, 3, 4, 5, 6, 10, 12, 13);
                 for (Extra e : Extra.values()) toggle(rows, "X:" + e.name(), e.title, e.on(), null, e::toggle);
             }

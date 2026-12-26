@@ -31,6 +31,7 @@ public enum Extra {
     private static long comboTime;
 
     public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(Survival::tick);
         HudRenderCallback.EVENT.register((ctx, counter) -> overlay(ctx));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClient && entity instanceof LivingEntity) {
@@ -81,6 +82,7 @@ public enum Extra {
     }
 
     public static void lines(MinecraftClient mc, List<String> lines) {
+        Survival.lines(mc, lines);
         var player = mc.player;
         BlockPos pos = player.getBlockPos();
         if (DEATH.on() && death != null && mc.world.getRegistryKey() == deathWorld) {
