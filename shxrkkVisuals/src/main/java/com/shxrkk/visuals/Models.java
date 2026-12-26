@@ -5,8 +5,10 @@ import java.nio.file.*;
 
 // 3D-модели мечей: подменяют описание предмета в нашем ресурспаке
 public class Models {
-    public static final String[] NAMES = {"Обычный", "Катана", "Клеймор", "Коса", "Кинжал"};
-    private static final String[] FILES = {"", "katana", "claymore", "scythe", "dagger"};
+    public static final String[] NAMES = {"Обычный", "Катана", "Клеймор", "Коса", "Кинжал",
+            "Гладиус", "Викинг", "Сабля", "Рапира", "Секира"};
+    private static final String[] FILES = {"", "katana", "claymore", "scythe", "dagger",
+            "gladius", "viking", "saber", "rapier", "axe"};
 
     public static int selected() { return Math.floorMod(Config.get("model", 0), NAMES.length); }
 
