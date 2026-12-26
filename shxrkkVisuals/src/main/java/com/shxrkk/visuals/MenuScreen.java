@@ -153,6 +153,21 @@ public class MenuScreen extends Screen {
                 modules(list, 0, 1, 2, 3, 4, 5, 6, 10, 12, 13);
                 list.add(header("Дополнительно"));
                 for (Extra e : Extra.values()) toggle(list, "X:" + e.name(), e.title, e.on(), null, e::toggle);
+                list.add(header("Профили (клавиша K)"));
+                for (int i = 0; i < Plus.PROFILES.length; i++) {
+                    int id = i;
+                    list.add(value(Plus.PROFILES[i], Plus.profile() == i ? "✔" : "выбрать", Plus.profile() == i,
+                            null, button -> Plus.load(id)));
+                }
+                list.add(value("Сохранить в текущий", "»", true, null, button -> Plus.save()));
+                list.add(header("Новое"));
+                toggle(list, "W:notify", "Уведомления", Plus.notify(), null, () -> Plus.flip("notify", Plus.notify()));
+                toggle(list, "W:hotbar", "Красивый хотбар", Plus.hotbar(), null, () -> Plus.flip("hotbar", Plus.hotbar()));
+                toggle(list, "W:cape", "Плащ Shxrkk", Plus.cape(), null, () -> Plus.flip("cape", Plus.cape()));
+                String[][] sounds = {{"menu", "Звук меню"}, {"hit", "Звук удара"}, {"kill", "Звук убийства"}};
+                for (String[] s : sounds)
+                    list.add(value(s[1], Plus.sound(s[0]), !Plus.sound(s[0]).equals("выкл"), null,
+                            button -> Plus.cycleSound(s[0], button == 1 ? -1 : 1)));
             }
             case SURVIVAL -> {
                 for (Survival s : Survival.values())

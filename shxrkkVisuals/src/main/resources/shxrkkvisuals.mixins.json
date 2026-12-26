@@ -18,7 +18,10 @@
     "ZoomMixin",
     "TotemMixin",
     "FogMixin",
-    "TitleMixin"
+    "TitleMixin",
+    "SplashMixin",
+    "CapeMixin",
+    "BarsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

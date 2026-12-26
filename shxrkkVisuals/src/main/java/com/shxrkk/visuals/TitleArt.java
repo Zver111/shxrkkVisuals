@@ -61,6 +61,22 @@ public class TitleArt {
         ctx.fillGradient(0, h - 30, w, h, 0x00000000, 0xDD000000);
     }
 
+    // экран загрузки игры и ресурсов: только фигуры, шрифт тут ещё может быть не готов
+    public static void loading(DrawContext ctx, float progress, float done) {
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+        if (done >= 1f) {   // плавно исчезаем
+            int alpha = (int) (255 * Math.max(0f, 2f - done));
+            if (alpha > 0) ctx.fill(0, 0, w, h, alpha << 24 | 0x041226);
+            return;
+        }
+        background(ctx);
+        shark(ctx, w / 2.0 - 60, h / 2.0 - 50, 5, 0xFF);
+        int left = w / 2 - 100, y = h / 2 + 30;
+        ctx.fill(left - 1, y - 1, left + 201, y + 7, 0xFF9FE8FF);
+        ctx.fill(left, y, left + 200, y + 6, 0xFF041226);
+        ctx.fill(left, y, left + (int) (200 * Math.min(1f, progress)), y + 6, Theme.color());
+    }
+
     private static void shark(DrawContext ctx, double sx, double sy, int size, int alpha) {
         double time = System.currentTimeMillis() % 1_000_000 / 1000.0;
         for (int row = 0; row < SHARK.length; row++) {
