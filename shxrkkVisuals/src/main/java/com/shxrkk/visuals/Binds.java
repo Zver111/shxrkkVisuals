@@ -12,6 +12,8 @@ public class Binds {
             if (pressed(mc, "M:" + m.name())) { m.enabled = !m.enabled; Module.save(); }
         for (NoRender n : NoRender.values())
             if (pressed(mc, "N:" + n.name())) { n.on = !n.on; NoRender.save(); }
+        for (ItemBinds b : ItemBinds.values())
+            if (pressed(mc, "I:" + b.name())) b.take(mc);
     }
 
     private static boolean pressed(MinecraftClient mc, String id) {

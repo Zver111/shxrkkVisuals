@@ -86,6 +86,15 @@ public class MenuScreen extends Screen {
                 rows.add(new Row("Свап", AutoSwap.pairName(), true, false, null, button -> AutoSwap.nextPair()));
                 modules(rows, 14, 15, 16, 17, 18, 19);
                 for (PvpFx p : PvpFx.values()) toggle(rows, "P:" + p.name(), p.title, p.on(), null, p::toggle);
+                rows.add(new Row("— Бинды на предметы —", "", false, false, null, button -> {}));
+                rows.add(new Row("Быстрый бросок", ItemBinds.quick() ? "ВКЛ" : "ВЫКЛ", ItemBinds.quick(),
+                        false, null, button -> Config.set("quick", ItemBinds.quick() ? 0 : 1)));
+                for (ItemBinds b : ItemBinds.values()) {
+                    String key = "I:" + b.name();
+                    boolean bound = Config.get(key, -1) >= 0;
+                    rows.add(new Row(b.title, bound ? "изменить" : "назначить", bound, false, key,
+                            button -> waiting = key));
+                }
             }
             case 4 -> {
                 for (int s : new int[]{0, 1, 2, 3, 4, 5, 7}) skin(rows, s);
