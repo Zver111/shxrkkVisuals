@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "com.shxrkk.visuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "SkyMixin",
+    "SwingMixin",
+    "CrosshairMixin",
+    "FireMixin",
+    "GameRendererMixin",
+    "BossBarMixin",
+    "HudCleanMixin",
+    "ParticleMixin",
+    "GlowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
