@@ -91,10 +91,10 @@ public class ShxrkkVisuals implements ClientModInitializer {
         int parts = 48;
         for (int i = 0; i <= parts; i++) {
             double a = Math.PI * 2 * i / parts;
-            float x = (float) Math.cos(a) * 0.6f, z = (float) Math.sin(a) * 0.6f;
-            buf.vertex(m, x, base, z).color(Theme.color());
-            buf.vertex(m, 0, base + 0.3f, 0).color(Theme.color());
-            buf.vertex(m, x, base, z).color(Theme.color());
+            float x = (float) Math.cos(a) * 0.006f * Opt.get("M:CHINA_HAT", "size", 100), z = (float) Math.sin(a) * 0.006f * Opt.get("M:CHINA_HAT", "size", 100);
+            buf.vertex(m, x, base, z).color(Opt.color("M:CHINA_HAT"));
+            buf.vertex(m, 0, base + 0.3f, 0).color(Opt.color("M:CHINA_HAT"));
+            buf.vertex(m, x, base, z).color(Opt.color("M:CHINA_HAT"));
         }
         matrices.pop();
     }

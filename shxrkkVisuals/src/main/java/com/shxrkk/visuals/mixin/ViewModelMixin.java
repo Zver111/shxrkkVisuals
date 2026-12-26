@@ -20,9 +20,10 @@ public class ViewModelMixin {
             VertexConsumerProvider consumers, int light, CallbackInfo ci) {
         matrices.push();
         float side = hand == Hand.MAIN_HAND ? 1f : -1f;
-        matrices.translate(side * Config.get("vm0", 0) * 0.1f,
-                Config.get("vm1", 0) * 0.1f, Config.get("vm2", 0) * 0.1f);
-        float s = 1f + Config.get("vm3", 0) * 0.1f;
+        String key = hand == Hand.MAIN_HAND ? "vmM" : "vmO";
+        matrices.translate(side * Config.get(key + 0, 0) * 0.05f,
+                Config.get(key + 1, 0) * 0.05f, Config.get(key + 2, 0) * 0.05f);
+        float s = 1f + Config.get(key + 3, 0) * 0.05f;
         matrices.scale(s, s, s);
     }
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))

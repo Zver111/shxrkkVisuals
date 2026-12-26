@@ -126,11 +126,12 @@ public class Hud {
         PvpHud.render(ctx, mc, w, h);
 
         if (Module.CROSSHAIR.enabled && mc.options.getPerspective().isFirstPerson()) {
-            int cx = w / 2, cy = h / 2;
-            ctx.fill(cx - 7, cy, cx - 2, cy + 1, Theme.color());
-            ctx.fill(cx + 3, cy, cx + 8, cy + 1, Theme.color());
-            ctx.fill(cx, cy - 7, cx + 1, cy - 2, Theme.color());
-            ctx.fill(cx, cy + 3, cx + 1, cy + 8, Theme.color());
+            int cx = w / 2, cy = h / 2, c = Opt.color("M:CROSSHAIR");
+            int gap = Opt.get("M:CROSSHAIR", "gap", 2), end = gap + Opt.get("M:CROSSHAIR", "size", 5);
+            ctx.fill(cx - end, cy, cx - gap, cy + 1, c);
+            ctx.fill(cx + gap + 1, cy, cx + end + 1, cy + 1, c);
+            ctx.fill(cx, cy - end, cx + 1, cy - gap, c);
+            ctx.fill(cx, cy + gap + 1, cx + 1, cy + end + 1, c);
         }
     }
 

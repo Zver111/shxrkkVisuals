@@ -2,32 +2,114 @@ package com.shxrkk.visuals;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
+import java.util.*;
+import java.util.function.IntConsumer;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render", "Руки", "PvP", "Эффекты"};
-    private static final int PANEL = 0xF0121218, ROW = 0xFF1E1E28,
-            HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99;
-    private static int tab;
+    private static final String[] TABS = {"HUD", "Визуалы", "Эффекты", "PvP", "Скины", "No Render", "Руки"};
+    private static final int PANEL = 0xF0121218, ROW = 0xFF1E1E28, SUB = 0xFF17171F,
+            HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99, VISIBLE = 9;
+    private static int tab, scroll;
+    private static String open;
     private boolean texturesChanged;
+    private String waiting;
+    private String sliding;
+    private int slidingX;
+
+    private record Row(String name, String value, boolean active, boolean sub, String bind, IntConsumer click) {}
 
     public MenuScreen() { super(Text.literal("shxrkkVisuals")); }
 
     private int left() { return width / 2 - 160; }
     private int top() { return height / 2 - 116; }
 
-    // Строки текущей вкладки: модули (>= 0) и настройки цвета (< 0)
-    private int[] rows() {
-        if (tab == 0) return new int[]{0, 1, 2, 3, 4, 5, 6, 10, 12, 13};
-        if (tab == 1) return new int[]{7, 8, 9, 11, -7};
-        if (tab == 3) return new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109};
-        if (tab == 4) return new int[]{200, 201, 202, 203};
-        if (tab == 5) return new int[]{20, 300, 14, 15, 16, 17, 18, 19, 500, 501, 502, 503, 504};
-        if (tab == 6) return new int[]{400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411};
-        return new int[]{-1, -2, -3, -4, -5, -6, -8};
+    // переключатель, а под ним его настройки, если открыты
+    private void toggle(List<Row> rows, String key, String title, boolean on, String bind, Runnable flip) {
+        List<Opt.Def> defs = Opt.defs(key);
+        String mark = defs.isEmpty() ? "" : key.equals(open) ? " ▾" : " ▸";
+        rows.add(new Row(title + mark, on ? "ВКЛ" : "ВЫКЛ", on, false, bind, button -> {
+            if (button != 1) flip.run();
+            else if (!defs.isEmpty()) open = key.equals(open) ? null : key;
+        }));
+        if (key.equals(open))
+            for (Opt.Def d : defs)
+                rows.add(new Row(d.label(), Opt.text(key, d), true, true, null,
+                        button -> Opt.change(key, d, button == 1 ? -1 : 1)));
     }
 
-    private int step() { return tab == 6 ? 16 : tab == 5 ? 15 : 19; }
+    private void modules(List<Row> rows, int... ids) {
+        for (int id : ids) {
+            Module m = Module.values()[id];
+            toggle(rows, "M:" + m.name(), m.title, m.enabled, "M:" + m.name(), () -> {
+                m.enabled = !m.enabled;
+                Module.save();
+            });
+        }
+    }
+
+    private void skin(List<Row> rows, int s) {
+        rows.add(new Row(Skins.NAMES[s], Skins.COLORS[Skins.choice[s]], Skins.choice[s] > 0, false, null, button -> {
+            int n = Skins.COLORS.length;
+            Skins.choice[s] = (Skins.choice[s] + (button == 1 ? n - 1 : 1)) % n;
+            if (s != 6) texturesChanged = true;
+            Skins.save();
+        }));
+    }
+
+    private List<Row> rows() {
+        List<Row> rows = new ArrayList<>();
+        switch (tab) {
+            case 0 -> modules(rows, 0, 1, 2, 3, 4, 5, 6, 10, 12, 13);
+            case 1 -> {
+                modules(rows, 7, 8, 9, 11);
+                skin(rows, 6);
+            }
+            case 2 -> {
+                for (Fx f : Fx.values()) toggle(rows, "F:" + f.name(), f.title, f.on(), null, f::toggle);
+            }
+            case 3 -> {
+                modules(rows, 20);
+                rows.add(new Row("Свап", AutoSwap.pairName(), true, false, null, button -> AutoSwap.nextPair()));
+                modules(rows, 14, 15, 16, 17, 18, 19);
+                for (PvpFx p : PvpFx.values()) toggle(rows, "P:" + p.name(), p.title, p.on(), null, p::toggle);
+            }
+            case 4 -> {
+                for (int s : new int[]{0, 1, 2, 3, 4, 5, 7}) skin(rows, s);
+            }
+            case 5 -> {
+                for (NoRender n : NoRender.values())
+                    toggle(rows, "N:" + n.name(), n.title, n.on, "N:" + n.name(), () -> {
+                        n.on = !n.on;
+                        NoRender.save();
+                    });
+            }
+            default -> {
+                String[] axes = {"X", "Y", "Z", "Размер"};
+                for (String hand : new String[]{"M", "O"}) {
+                    rows.add(new Row(hand.equals("M") ? "— Основная рука —" : "— Вторая рука —",
+                            "сброс", false, false, null, button -> {
+                        for (int i = 0; i < 4; i++) Config.set("vm" + hand + i, 0);
+                    }));
+                    for (int i = 0; i < axes.length; i++) {
+                        String key = "vm" + hand + i;
+                        rows.add(new Row(axes[i], "" + Config.get(key, 0), true, true, key, button -> {}));
+                    }
+                }
+            }
+        }
+        return rows;
+    }
+
+    private boolean over(double mx, double my, int x1, int y1, int x2, int y2) {
+        return mx >= left() + x1 && mx < left() + x2 && my >= top() + y1 && my < top() + y2;
+    }
+
+    private void button(DrawContext ctx, int by, String text, int color) {
+        ctx.fill(left() + 6, top() + by, left() + 86, top() + by + 20, HOVER);
+        ctx.drawCenteredTextWithShadow(textRenderer, text, left() + 46, top() + by + 6, color);
+    }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -36,88 +118,67 @@ public class MenuScreen extends Screen {
         ctx.fill(x, y, x + 320, y + 236, PANEL);
         ctx.fill(x, y, x + 320, y + 2, Theme.color());
         ctx.drawTextWithShadow(textRenderer, "shxrkkVisuals", x + 10, y + 12, Theme.color());
+        ctx.drawTextWithShadow(textRenderer, "ПКМ: настройки, колесо: бинд", x + 96, y + 12, GRAY);
 
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 36 + i * 18;
+            int ty = y + 30 + i * 18;
             if (i == tab) {
                 ctx.fill(x + 6, ty, x + 86, ty + 16, ROW);
                 ctx.fill(x + 6, ty, x + 8, ty + 16, Theme.color());
             }
-            ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 5, i == tab ? WHITE : GRAY);
+            ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 4, i == tab ? WHITE : GRAY);
         }
+        button(ctx, 162, "Буст FPS", 0xFF55FF55);
+        button(ctx, 186, "Двигать HUD", Theme.color());
+        button(ctx, 210, Theme.name(), Theme.color());
 
-        ctx.fill(x + 6, y + 190, x + 86, y + 212, HOVER);
-        ctx.drawCenteredTextWithShadow(textRenderer, "Двигать HUD", x + 46, y + 197, Theme.color());
-
-        ctx.fill(x + 6, y + 164, x + 86, y + 186, HOVER);
-        ctx.drawCenteredTextWithShadow(textRenderer, "Буст FPS", x + 46, y + 171, 0xFF55FF55);
-
-        ctx.fill(x + 6, y + 212, x + 86, y + 232, HOVER);
-        ctx.drawCenteredTextWithShadow(textRenderer, Theme.name(), x + 46, y + 218, Theme.color());
-
-        int[] rows = rows();
-        for (int i = 0; i < rows.length; i++) {
-            int rx = x + 96, ry = y + 36 + i * step();
-            boolean hover = mouseX >= rx && mouseX < x + 312 && mouseY >= ry && mouseY < ry + step() - 1;
-            ctx.fill(rx, ry, x + 312, ry + step() - 1, hover ? HOVER : ROW);
-            int id = rows[i];
-            String name, value;
-            int color;
-            if (id >= 500) {
-                PvpFx pvp = PvpFx.values()[id - 500];
-                name = pvp.title;
-                value = pvp.on() ? "ВКЛ" : "ВЫКЛ";
-                color = pvp.on() ? Theme.color() : GRAY;
-            } else if (id >= 400) {
-                Fx fx = Fx.values()[id - 400];
-                name = fx.title;
-                value = fx.on() ? "ВКЛ" : "ВЫКЛ";
-                color = fx.on() ? Theme.color() : GRAY;
-            } else if (id == 300) {
-                name = "Свап";
-                value = AutoSwap.pairName();
-                color = Theme.color();
-            } else if (id >= 200) {
-                name = HANDS[id - 200];
-                value = "" + Config.get("vm" + (id - 200), 0);
-                color = Theme.color();
-            } else if (id >= 100) {
-                NoRender n = NoRender.values()[id - 100];
-                name = n.title;
-                value = n.on ? "ВКЛ" : "ВЫКЛ";
-                color = n.on ? Theme.color() : GRAY;
-            } else if (id >= 0) {
-                Module m = Module.values()[id];
-                name = m.title;
-                value = m.enabled ? "ВКЛ" : "ВЫКЛ";
-                color = m.enabled ? Theme.color() : GRAY;
-            } else {
-                int s = -id - 1;
-                name = Skins.NAMES[s];
-                value = Skins.COLORS[Skins.choice[s]];
-                color = Skins.choice[s] > 0 ? Theme.color() : GRAY;
-            }
-            if (waiting != null && waiting.equals(bindId(id))) {
+        List<Row> rows = rows();
+        scroll = Math.max(0, Math.min(scroll, rows.size() - VISIBLE));
+        for (int i = 0; i < VISIBLE && scroll + i < rows.size(); i++) {
+            Row row = rows.get(scroll + i);
+            int rx = x + (row.sub() ? 108 : 96), ry = y + 30 + i * 22;
+            boolean hover = over(mouseX, mouseY, 96, 30 + i * 22, 308, 50 + i * 22);
+            ctx.fill(rx, ry, x + 308, ry + 20, hover ? HOVER : row.sub() ? SUB : ROW);
+            String name = row.name(), value = row.value();
+            int color = row.active() ? Theme.color() : GRAY;
+            if (row.bind() != null && row.bind().equals(waiting)) {
                 value = "жми клавишу...";
                 color = 0xFFFFFF55;
-            } else if (bindId(id) != null && Config.get(bindId(id), -1) >= 0) {
-                name += " [" + net.minecraft.client.util.InputUtil.fromKeyCode(Config.get(bindId(id), -1), 0)
-                        .getLocalizedText().getString() + "]";
+            } else if (row.bind() != null && Config.get(row.bind(), -1) >= 0) {
+                name += " [" + InputUtil.fromKeyCode(Config.get(row.bind(), -1), 0).getLocalizedText().getString() + "]";
             }
-            ctx.drawTextWithShadow(textRenderer, name, rx + 8, ry + (step() - 9) / 2 + 1, WHITE);
-            ctx.drawTextWithShadow(textRenderer, value, x + 304 - textRenderer.getWidth(value), ry + (step() - 9) / 2 + 1, color);
+            if (row.bind() != null && row.bind().startsWith("vm")) {
+                // ползунок: значения от -20 до 20
+                int knob = x + 160 + (Config.get(row.bind(), 0) + 20) * 3;
+                ctx.fill(x + 160, ry + 9, x + 281, ry + 11, GRAY);
+                ctx.fill(knob - 2, ry + 4, knob + 3, ry + 16, Theme.color());
+            }
+            ctx.drawTextWithShadow(textRenderer, name, rx + 8, ry + 6, WHITE);
+            ctx.drawTextWithShadow(textRenderer, value, x + 300 - textRenderer.getWidth(value), ry + 6, color);
+        }
+        if (rows.size() > VISIBLE) {   // полоса прокрутки
+            int size = 196 * VISIBLE / rows.size();
+            int pos = (196 - size) * scroll / (rows.size() - VISIBLE);
+            ctx.fill(x + 312, y + 30 + pos, x + 315, y + 30 + pos + size, Theme.color());
         }
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int x = left(), y = top();
-        if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= y + 190 && mouseY < y + 212) {
-            close();
-            client.setScreen(new HudEditorScreen());
-            return true;
-        }
-        if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= y + 164 && mouseY < y + 186) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        scroll -= (int) Math.signum(vertical);
+        return true;
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        for (int i = 0; i < TABS.length; i++)
+            if (over(mx, my, 6, 30 + i * 18, 86, 46 + i * 18)) {
+                tab = i;
+                scroll = 0;
+                open = null;
+                return true;
+            }
+        if (over(mx, my, 6, 162, 86, 182)) {
             client.options.getEntityShadows().setValue(false);
             client.options.getCloudRenderMode().setValue(net.minecraft.client.option.CloudRenderMode.OFF);
             client.options.getBiomeBlendRadius().setValue(0);
@@ -126,60 +187,47 @@ public class MenuScreen extends Screen {
             NoRender.save();
             return true;
         }
-        if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= y + 212 && mouseY < y + 232) {
+        if (over(mx, my, 6, 186, 86, 206)) {
+            close();
+            client.setScreen(new HudEditorScreen());
+            return true;
+        }
+        if (over(mx, my, 6, 210, 86, 230)) {
             Theme.next();
             return true;
         }
-        for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 36 + i * 18;
-            if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= ty && mouseY < ty + 16) {
-                tab = i;
-                return true;
-            }
-        }
-        int[] rows = rows();
-        for (int i = 0; i < rows.length; i++) {
-            int ry = y + 36 + i * step();
-            if (mouseX < x + 96 || mouseX >= x + 312 || mouseY < ry || mouseY >= ry + step() - 1) continue;
-            int id = rows[i];
-            if (button == 2) {
-                waiting = bindId(id);
-                return true;
-            }
-            if (id >= 500) {
-                PvpFx.values()[id - 500].toggle();
-            } else if (id >= 400) {
-                Fx.values()[id - 400].toggle();
-            } else if (id == 300) {
-                AutoSwap.nextPair();
-            } else if (id >= 200) {
-                String key = "vm" + (id - 200);
-                Config.set(key, Math.max(-5, Math.min(5, Config.get(key, 0) + (button == 1 ? -1 : 1))));
-            } else if (id >= 100) {
-                NoRender n = NoRender.values()[id - 100];
-                n.on = !n.on;
-                NoRender.save();
-            } else if (id >= 0) {
-                Module m = Module.values()[id];
-                m.enabled = !m.enabled;
-                Module.save();
-            } else {
-                int s = -id - 1;
-                Skins.choice[s] = (Skins.choice[s] + 1) % Skins.COLORS.length;
-                if (s != 6) texturesChanged = true;
-                Skins.save();
-            }
+        List<Row> rows = rows();
+        for (int i = 0; i < VISIBLE && scroll + i < rows.size(); i++) {
+            if (!over(mx, my, 96, 30 + i * 22, 308, 50 + i * 22)) continue;
+            Row row = rows.get(scroll + i);
+            if (row.bind() != null && row.bind().startsWith("vm")) {
+                sliding = row.bind();
+                slidingX = left() + 160;
+                slide(mx);
+            } else if (button == 2) waiting = row.bind();
+            else row.click().accept(button);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(mx, my, button);
     }
 
-    private static final String[] HANDS = {"Вбок", "Вверх", "Вперёд", "Размер"};
-    private String waiting;
+    private void slide(double mx) {
+        int value = (int) Math.round((mx - slidingX) / 3.0) - 20;
+        value = Math.max(-20, Math.min(20, value));
+        if (value != Config.get(sliding, 0)) Config.set(sliding, value);
+    }
 
-    private String bindId(int id) {
-        if (id >= 100 && id < 200) return "N:" + NoRender.values()[id - 100].name();
-        return id >= 0 && id < 100 ? "M:" + Module.values()[id].name() : null;
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (sliding == null) return false;
+        slide(mx);
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        sliding = null;
+        return super.mouseReleased(mx, my, button);
     }
 
     // Esc или Delete убирают бинд
