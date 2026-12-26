@@ -15,7 +15,7 @@ public class Theme {
     private static final int[] SKY = {0x4FA8B8, 0x4B2A72, 0x6E1E24, 0xB8863A, 0x3C7A52, 0xC2689A,
             0x23428F, 0xC2602A, 0xD8DEE6, 0x767C86, 0x1C1D24, 0x3E1020, 0x7FC8B0, 0x4B2A72};
 
-    private static int index() { return Math.floorMod(Config.get("theme", 0), COLORS.length); }
+    public static int index() { return Math.floorMod(Config.get("theme", 0), COLORS.length); }
     private static boolean rainbow() { return index() == COLORS.length - 1; }
     private static int hue(float saturation, float value) {
         return MathHelper.hsvToRgb((System.currentTimeMillis() % 6000) / 6000f, saturation, value) & 0xFFFFFF;
@@ -28,6 +28,9 @@ public class Theme {
     public static int sky() { return rainbow() ? hue(0.55f, 0.7f) : SKY[index()]; }
     public static String name() { return NAMES[index()]; }
     public static void next(int dir) { Config.set("theme", Math.floorMod(index() + dir, COLORS.length)); }
+
+    public static void set(int i) { Config.set("theme", Math.floorMod(i, COLORS.length)); }
+    public static int swatch(int i) { return i == COLORS.length - 1 ? 0xFF000000 | hue(0.65f, 1f) : 0xFF000000 | COLORS[i]; }
 
     public static boolean sync() { return Config.get("sync", 1) == 1; }
     public static boolean syncTotem() { return Config.get("synctotem", 0) == 1; }

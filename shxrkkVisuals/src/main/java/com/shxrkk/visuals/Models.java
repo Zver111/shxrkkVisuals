@@ -12,6 +12,8 @@ public class Models {
             "gladius", "viking", "saber", "rapier", "axe",
             "santa_katana", "frost_scythe", "tree_sword"};
 
+    public static String file(int i) { return FILES[i]; }
+
     public static int selected() { return Math.floorMod(Config.get("model", 0), NAMES.length); }
 
     public static void write(Path root) throws IOException {

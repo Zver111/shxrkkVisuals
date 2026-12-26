@@ -75,6 +75,7 @@ public class Skins {
             Models.write(root);
             Totems.write(root);
             Tint.write(root);
+            Sets.write(root);
         } catch (IOException e) {
             e.printStackTrace();
             return;
