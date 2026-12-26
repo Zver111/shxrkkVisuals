@@ -41,7 +41,7 @@ public class TitleArt {
         for (int row = 0; row < SHARK.length; row++) {
             for (int col = 0; col < SHARK[row].length(); col++) {
                 int color = switch (SHARK[row].charAt(col)) {
-                    case 'B' -> 0xFF3FA9D8;
+                    case 'B' -> Theme.color();
                     case 'W', 'T' -> 0xFFEAF6FF;
                     case 'E' -> 0xFF10141A;
                     default -> 0;
@@ -51,7 +51,7 @@ public class TitleArt {
             }
         }
         int center = x + 12 * size;
-        ctx.drawCenteredTextWithShadow(font, "Shxrkk Visuals", center, y + 12 * size, 0xFF55FFFF);
+        ctx.drawCenteredTextWithShadow(font, "Shxrkk Visuals", center, y + 12 * size, Theme.color());
         ctx.drawCenteredTextWithShadow(font, "made by alksasj123", center, y + 12 * size + 12, 0xFFAAAAAA);
     }
 }

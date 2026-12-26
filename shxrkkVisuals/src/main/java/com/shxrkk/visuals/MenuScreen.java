@@ -6,7 +6,7 @@ import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
     private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render", "Руки"};
-    private static final int ACCENT = 0xFF55FFFF, PANEL = 0xF0121218, ROW = 0xFF1E1E28,
+    private static final int PANEL = 0xF0121218, ROW = 0xFF1E1E28,
             HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99;
     private static int tab;
     private boolean texturesChanged;
@@ -30,23 +30,26 @@ public class MenuScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         int x = left(), y = top();
         ctx.fill(x, y, x + 320, y + 236, PANEL);
-        ctx.fill(x, y, x + 320, y + 2, ACCENT);
-        ctx.drawTextWithShadow(textRenderer, "shxrkkVisuals", x + 10, y + 12, ACCENT);
+        ctx.fill(x, y, x + 320, y + 2, Theme.color());
+        ctx.drawTextWithShadow(textRenderer, "shxrkkVisuals", x + 10, y + 12, Theme.color());
 
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 36 + i * 24;
             if (i == tab) {
                 ctx.fill(x + 6, ty, x + 86, ty + 20, ROW);
-                ctx.fill(x + 6, ty, x + 8, ty + 20, ACCENT);
+                ctx.fill(x + 6, ty, x + 8, ty + 20, Theme.color());
             }
             ctx.drawTextWithShadow(textRenderer, TABS[i], x + 16, ty + 6, i == tab ? WHITE : GRAY);
         }
 
         ctx.fill(x + 6, y + 190, x + 86, y + 212, HOVER);
-        ctx.drawCenteredTextWithShadow(textRenderer, "Двигать HUD", x + 46, y + 197, ACCENT);
+        ctx.drawCenteredTextWithShadow(textRenderer, "Двигать HUD", x + 46, y + 197, Theme.color());
 
         ctx.fill(x + 6, y + 164, x + 86, y + 186, HOVER);
         ctx.drawCenteredTextWithShadow(textRenderer, "Буст FPS", x + 46, y + 171, 0xFF55FF55);
+
+        ctx.fill(x + 6, y + 212, x + 86, y + 232, HOVER);
+        ctx.drawCenteredTextWithShadow(textRenderer, Theme.name(), x + 46, y + 218, Theme.color());
 
         int[] rows = rows();
         for (int i = 0; i < rows.length; i++) {
@@ -59,22 +62,22 @@ public class MenuScreen extends Screen {
             if (id >= 200) {
                 name = HANDS[id - 200];
                 value = "" + Config.get("vm" + (id - 200), 0);
-                color = ACCENT;
+                color = Theme.color();
             } else if (id >= 100) {
                 NoRender n = NoRender.values()[id - 100];
                 name = n.title;
                 value = n.on ? "ВКЛ" : "ВЫКЛ";
-                color = n.on ? ACCENT : GRAY;
+                color = n.on ? Theme.color() : GRAY;
             } else if (id >= 0) {
                 Module m = Module.values()[id];
                 name = m.title;
                 value = m.enabled ? "ВКЛ" : "ВЫКЛ";
-                color = m.enabled ? ACCENT : GRAY;
+                color = m.enabled ? Theme.color() : GRAY;
             } else {
                 int s = -id - 1;
                 name = Skins.NAMES[s];
                 value = Skins.COLORS[Skins.choice[s]];
-                color = Skins.choice[s] > 0 ? ACCENT : GRAY;
+                color = Skins.choice[s] > 0 ? Theme.color() : GRAY;
             }
             if (waiting != null && waiting.equals(bindId(id))) {
                 value = "жми клавишу...";
@@ -103,6 +106,10 @@ public class MenuScreen extends Screen {
             client.options.write();
             NoRender.PARTICLES.on = true;
             NoRender.save();
+            return true;
+        }
+        if (mouseX >= x + 6 && mouseX < x + 86 && mouseY >= y + 212 && mouseY < y + 232) {
+            Theme.next();
             return true;
         }
         for (int i = 0; i < TABS.length; i++) {

@@ -33,7 +33,7 @@ public class HudEditorScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         for (int i = 0; i < NAMES.length; i++) {
             int[] b = box(i);
-            ctx.drawBorder(b[0], b[1], b[2], b[3], 0xFF55FFFF);
+            ctx.drawBorder(b[0], b[1], b[2], b[3], Theme.color());
             ctx.drawTextWithShadow(textRenderer, NAMES[i], b[0] + 3, b[1] + 3, 0xFFFFFFFF);
         }
         ctx.drawCenteredTextWithShadow(textRenderer, "Тащи рамки мышкой, Esc — сохранить",

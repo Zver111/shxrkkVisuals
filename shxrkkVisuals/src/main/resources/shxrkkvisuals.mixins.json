@@ -14,7 +14,8 @@
     "GlowMixin",
     "LookMixin",
     "CameraMixin",
-    "ViewModelMixin"
+    "ViewModelMixin",
+    "ZoomMixin"
   ],
   "injectors": {
     "defaultRequire": 0

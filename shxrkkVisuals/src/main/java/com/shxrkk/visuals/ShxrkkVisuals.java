@@ -24,6 +24,8 @@ public class ShxrkkVisuals implements ClientModInitializer {
     public void onInitializeClient() {
         Module.load();
         TitleArt.register();
+        Zoom.key = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Zoom (держать)", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "shxrkkVisuals"));
         Config.load();
         KeyBinding freeLook = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "FreeLook (держать)", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "shxrkkVisuals"));
@@ -74,9 +76,9 @@ public class ShxrkkVisuals implements ClientModInitializer {
         for (int i = 0; i <= parts; i++) {
             double a = Math.PI * 2 * i / parts;
             float x = (float) Math.cos(a) * 0.6f, z = (float) Math.sin(a) * 0.6f;
-            buf.vertex(m, x, base, z).color(0xFF55FFFF);
-            buf.vertex(m, 0, base + 0.3f, 0).color(0xFF55FFFF);
-            buf.vertex(m, x, base, z).color(0xFF55FFFF);
+            buf.vertex(m, x, base, z).color(Theme.color());
+            buf.vertex(m, 0, base + 0.3f, 0).color(Theme.color());
+            buf.vertex(m, x, base, z).color(Theme.color());
         }
         matrices.pop();
     }

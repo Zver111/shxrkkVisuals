@@ -7,7 +7,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 
 public class Hud {
-    private static final int ACCENT = 0xFF55FFFF, WHITE = 0xFFFFFFFF, BG = 0x90000000;
+    private static final int WHITE = 0xFFFFFFFF, BG = 0x90000000;
 
     public static void render(DrawContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -16,7 +16,7 @@ public class Hud {
 
         int y = 4;
         push(ctx, 0);
-        if (Module.WATERMARK.enabled) y = line(ctx, "shxrkkVisuals", y, ACCENT);
+        if (Module.WATERMARK.enabled) y = line(ctx, "shxrkkVisuals", y, Theme.color());
         if (Module.FPS.enabled) y = line(ctx, "FPS: " + mc.getCurrentFps(), y, WHITE);
         if (Module.COORDS.enabled) {
             String pos = String.format("XYZ: %d %d %d [%s]", mc.player.getBlockX(), mc.player.getBlockY(),
@@ -33,7 +33,7 @@ public class Hud {
                 if (!m.enabled) continue;
                 int tw = mc.textRenderer.getWidth(m.title);
                 ctx.fill(w - tw - 8, ay - 2, w, ay + 10, BG);
-                ctx.drawTextWithShadow(mc.textRenderer, m.title, w - tw - 4, ay, ACCENT);
+                ctx.drawTextWithShadow(mc.textRenderer, m.title, w - tw - 4, ay, Theme.color());
                 ay += 12;
             }
         }
@@ -88,17 +88,17 @@ public class Hud {
             ctx.fill(x, ty, x + 110, ty + 30, BG);
             ctx.drawTextWithShadow(mc.textRenderer, target.getName(), x + 5, ty + 5, WHITE);
             ctx.fill(x + 5, ty + 20, x + 105, ty + 25, 0xFF333333);
-            ctx.fill(x + 5, ty + 20, x + 5 + (int) (100 * hp), ty + 25, ACCENT);
+            ctx.fill(x + 5, ty + 20, x + 5 + (int) (100 * hp), ty + 25, Theme.color());
         }
 
         ctx.getMatrices().pop();
 
         if (Module.CROSSHAIR.enabled && mc.options.getPerspective().isFirstPerson()) {
             int cx = w / 2, cy = h / 2;
-            ctx.fill(cx - 7, cy, cx - 2, cy + 1, ACCENT);
-            ctx.fill(cx + 3, cy, cx + 8, cy + 1, ACCENT);
-            ctx.fill(cx, cy - 7, cx + 1, cy - 2, ACCENT);
-            ctx.fill(cx, cy + 3, cx + 1, cy + 8, ACCENT);
+            ctx.fill(cx - 7, cy, cx - 2, cy + 1, Theme.color());
+            ctx.fill(cx + 3, cy, cx + 8, cy + 1, Theme.color());
+            ctx.fill(cx, cy - 7, cx + 1, cy - 2, Theme.color());
+            ctx.fill(cx, cy + 3, cx + 1, cy + 8, Theme.color());
         }
     }
 
@@ -114,7 +114,7 @@ public class Hud {
 
     private static void key(DrawContext ctx, KeyBinding key, String name, int x, int y, int width) {
         boolean down = key.isPressed();
-        ctx.fill(x, y, x + width, y + 20, down ? ACCENT : BG);
+        ctx.fill(x, y, x + width, y + 20, down ? Theme.color() : BG);
         ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, name,
                 x + width / 2, y + 6, WHITE);
     }
