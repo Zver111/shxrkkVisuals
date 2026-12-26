@@ -193,6 +193,7 @@ public class Effects {
             long sec = (System.currentTimeMillis() - start) / 1000;
             lines.add(String.format("В игре: %d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60));
         }
+        Extra.lines(mc, lines);
         int y = h - 12;
         for (String line : lines) {
             ctx.drawTextWithShadow(mc.textRenderer, line, w - mc.textRenderer.getWidth(line) - 4, y, Theme.color());

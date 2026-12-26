@@ -60,6 +60,7 @@ public class Skins {
                 else Files.deleteIfExists(meta);
             }
             Models.write(root);
+            Totems.write(root);
         } catch (IOException e) {
             e.printStackTrace();
             return;

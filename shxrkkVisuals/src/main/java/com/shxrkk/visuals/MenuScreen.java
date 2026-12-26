@@ -8,7 +8,7 @@ import java.util.*;
 import java.util.function.IntConsumer;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"HUD", "Визуалы", "Эффекты", "PvP", "Скины", "No Render", "Руки", "Мечи"};
+    private static final String[] TABS = {"HUD", "Визуалы", "Эффекты", "PvP", "Скины", "No Render", "Руки", "Предметы"};
     private static final int PANEL = 0xF0121218, ROW = 0xFF1E1E28, SUB = 0xFF17171F,
             HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99, VISIBLE = 9;
     private static int tab, scroll;
@@ -61,7 +61,10 @@ public class MenuScreen extends Screen {
     private List<Row> rows() {
         List<Row> rows = new ArrayList<>();
         switch (tab) {
-            case 0 -> modules(rows, 0, 1, 2, 3, 4, 5, 6, 10, 12, 13);
+            case 0 -> {
+                modules(rows, 0, 1, 2, 3, 4, 5, 6, 10, 12, 13);
+                for (Extra e : Extra.values()) toggle(rows, "X:" + e.name(), e.title, e.on(), null, e::toggle);
+            }
             case 1 -> {
                 modules(rows, 7, 8, 9, 11);
                 skin(rows, 6);
@@ -86,6 +89,16 @@ public class MenuScreen extends Screen {
                     });
             }
             case 7 -> {
+                rows.add(new Row("— Тотемы —", "", false, false, null, button -> {}));
+                for (int i = 0; i < Totems.NAMES.length; i++) {
+                    int id = i;
+                    boolean on = Totems.selected() == i;
+                    rows.add(new Row(Totems.NAMES[i], on ? "✔ выбрано" : "выбрать", on, false, null, button -> {
+                        Config.set("totem", id);
+                        texturesChanged = true;
+                    }));
+                }
+                rows.add(new Row("— Мечи —", "", false, false, null, button -> {}));
                 for (int i = 0; i < Models.NAMES.length; i++) {
                     int id = i;
                     boolean on = Models.selected() == i;
