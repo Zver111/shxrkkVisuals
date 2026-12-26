@@ -18,7 +18,7 @@ public class MenuScreen extends Screen {
 
     // Строки текущей вкладки: модули (>= 0) и настройки цвета (< 0)
     private int[] rows() {
-        if (tab == 0) return new int[]{0, 1, 2, 3, 4, 5, 6, 10};
+        if (tab == 0) return new int[]{0, 1, 2, 3, 4, 5, 6, 10, 12, 13};
         if (tab == 1) return new int[]{7, 8, 9, 11, -7};
         if (tab == 3) return new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109};
         if (tab == 4) return new int[]{200, 201, 202, 203};

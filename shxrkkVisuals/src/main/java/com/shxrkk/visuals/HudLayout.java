@@ -7,7 +7,7 @@ import java.util.Properties;
 
 // Смещения элементов HUD от их обычных мест
 public class HudLayout {
-    public static final int[] x = new int[6], y = new int[6];
+    public static final int[] x = new int[7], y = new int[7];
 
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve("shxrkkvisuals-hud.properties");

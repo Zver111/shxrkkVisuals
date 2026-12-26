@@ -9,6 +9,10 @@ import net.minecraft.item.ItemStack;
 public class Hud {
     private static final int WHITE = 0xFFFFFFFF, BG = 0x90000000;
 
+    private static final java.util.List<Long> leftClicks = new java.util.ArrayList<>(),
+            rightClicks = new java.util.ArrayList<>();
+    private static boolean leftWas, rightWas;
+
     public static void render(DrawContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.options.hudHidden || mc.getDebugHud().shouldShowDebugHud()) return;
@@ -92,6 +96,34 @@ public class Hud {
         }
 
         ctx.getMatrices().pop();
+
+        boolean left = mc.options.attackKey.isPressed(), right = mc.options.useKey.isPressed();
+        long now = System.currentTimeMillis();
+        if (left && !leftWas) leftClicks.add(now);
+        if (right && !rightWas) rightClicks.add(now);
+        leftWas = left;
+        rightWas = right;
+        leftClicks.removeIf(t -> now - t > 1000);
+        rightClicks.removeIf(t -> now - t > 1000);
+        if (Module.CPS.enabled) {
+            push(ctx, 2);
+            ctx.drawTextWithShadow(mc.textRenderer, "CPS " + leftClicks.size() + " | " + rightClicks.size(),
+                    4, h - 82, WHITE);
+            ctx.getMatrices().pop();
+        }
+
+        if (Module.POTIONS.enabled) {
+            push(ctx, 6);
+            int py = h / 2 - 60;
+            for (var effect : mc.player.getStatusEffects()) {
+                int sec = effect.getDuration() / 20;
+                String time = effect.isInfinite() ? "∞" : String.format("%d:%02d", sec / 60, sec % 60);
+                String name = effect.getEffectType().value().getName().getString();
+                if (effect.getAmplifier() > 0) name += " " + (effect.getAmplifier() + 1);
+                py = line(ctx, name + "  " + time, py, !effect.isInfinite() && sec < 10 ? 0xFFFF5555 : WHITE);
+            }
+            ctx.getMatrices().pop();
+        }
 
         if (Module.CROSSHAIR.enabled && mc.options.getPerspective().isFirstPerson()) {
             int cx = w / 2, cy = h / 2;
