@@ -32,7 +32,18 @@ public class Skins {
         catch (IOException e) { e.printStackTrace(); }
     }
 
-    public static int skyColor() { return RGB[choice[6]]; }
+    // свой цвет слота важнее темы; -1 значит не красить
+    private static int pick(int slot, int themed) {
+        return choice[slot] > 0 ? RGB[choice[slot]] : Theme.sync() ? themed : -1;
+    }
+
+    public static int skyColor() { return pick(6, Theme.sky()); }
+
+    public static float daylight() {
+        var world = MinecraftClient.getInstance().world;
+        if (world == null) return 1f;
+        return Math.max(0.12f, Math.min(1f, (float) Math.cos(world.getSkyAngleRadians(1f)) * 2f + 0.5f));
+    }
 
     // Красит стандартные текстуры, складывает их в ресурспак и перезагружает игру
     public static void apply() {
@@ -43,24 +54,27 @@ public class Skins {
             Files.writeString(root.resolve("pack.mcmeta"),
                     "{\"pack\":{\"pack_format\":46,\"description\":\"shxrkkVisuals\"}}");
             for (String mat : new String[]{"diamond", "netherite"}) {
-                int sword = choice[mat.equals("diamond") ? 4 : 5];
-                paint(root, "textures/item/" + mat + "_sword.png", (x, y) -> sword, sword > 0);
+                int sword = pick(mat.equals("diamond") ? 4 : 5, Theme.dark());
+                paint(root, "textures/item/" + mat + "_sword.png", (x, y) -> sword, sword >= 0);
                 // На одной текстуре: шлем сверху, ботинки слева снизу, нагрудник справа снизу
+                int head = pick(0, Theme.bright()), chest = pick(1, Theme.bright());
+                int legs = pick(2, Theme.bright()), feet = pick(3, Theme.bright());
                 paint(root, "textures/entity/equipment/humanoid/" + mat + ".png",
-                        (x, y) -> y < 16 ? choice[0] : x < 16 ? choice[3] : choice[1],
-                        choice[0] + choice[1] + choice[3] > 0);
+                        (x, y) -> y < 16 ? head : x < 16 ? feet : chest, head >= 0 || chest >= 0 || feet >= 0);
                 paint(root, "textures/entity/equipment/humanoid_leggings/" + mat + ".png",
-                        (x, y) -> choice[2], choice[2] > 0);
+                        (x, y) -> legs, legs >= 0);
             }
+            int flame = pick(7, Theme.bright());
             for (String fire : new String[]{"textures/block/fire_0.png", "textures/block/fire_1.png"}) {
-                paint(root, fire, (x, y) -> choice[7], choice[7] > 0);
+                paint(root, fire, (x, y) -> flame, flame >= 0);
                 // без этого файла огонь перестанет двигаться
                 Path meta = root.resolve("assets/minecraft/" + fire + ".mcmeta");
-                if (choice[7] > 0) Files.writeString(meta, "{\"animation\":{}}");
+                if (flame >= 0) Files.writeString(meta, "{\"animation\":{}}");
                 else Files.deleteIfExists(meta);
             }
             Models.write(root);
             Totems.write(root);
+            Tint.write(root);
         } catch (IOException e) {
             e.printStackTrace();
             return;
@@ -92,7 +106,7 @@ public class Skins {
         try (InputStream in = source.get(); NativeImage img = NativeImage.read(in)) {
             for (int y = 0; y < img.getHeight(); y++) {
                 for (int x = 0; x < img.getWidth(); x++) {
-                    int color = RGB[picker.at(x, y)];
+                    int color = picker.at(x, y);
                     int argb = img.getColorArgb(x, y);
                     if (color < 0 || (argb >>> 24) == 0) continue;
                     int r = argb >> 16 & 255, g = argb >> 8 & 255, b = argb & 255;

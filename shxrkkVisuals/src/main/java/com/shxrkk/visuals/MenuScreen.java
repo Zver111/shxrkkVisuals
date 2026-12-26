@@ -50,11 +50,18 @@ public class MenuScreen extends Screen {
     }
 
     private void skin(List<Row> rows, int s) {
-        rows.add(new Row(Skins.NAMES[s], Skins.COLORS[Skins.choice[s]], Skins.choice[s] > 0, false, null, button -> {
+        rows.add(new Row(Skins.NAMES[s], Skins.choice[s] == 0 && Theme.sync() ? "тема" : Skins.COLORS[Skins.choice[s]], Skins.choice[s] > 0 || Theme.sync(), false, null, button -> {
             int n = Skins.COLORS.length;
             Skins.choice[s] = (Skins.choice[s] + (button == 1 ? n - 1 : 1)) % n;
             if (s != 6) texturesChanged = true;
             Skins.save();
+        }));
+    }
+
+    private void flag(List<Row> rows, String title, String key, boolean on) {
+        rows.add(new Row(title, on ? "ВКЛ" : "ВЫКЛ", on, false, null, button -> {
+            Config.set(key, on ? 0 : 1);
+            texturesChanged = true;
         }));
     }
 
@@ -66,6 +73,8 @@ public class MenuScreen extends Screen {
                 for (Extra e : Extra.values()) toggle(rows, "X:" + e.name(), e.title, e.on(), null, e::toggle);
             }
             case 1 -> {
+                flag(rows, "Всё в цвет темы", "sync", Theme.sync());
+                flag(rows, "Тотем в цвет темы", "synctotem", Theme.syncTotem());
                 modules(rows, 7, 8, 9, 11);
                 skin(rows, 6);
             }
@@ -216,7 +225,8 @@ public class MenuScreen extends Screen {
             return true;
         }
         if (over(mx, my, 6, 210, 86, 230)) {
-            Theme.next();
+            Theme.next(button == 1 ? -1 : 1);
+            texturesChanged = true;
             return true;
         }
         List<Row> rows = rows();

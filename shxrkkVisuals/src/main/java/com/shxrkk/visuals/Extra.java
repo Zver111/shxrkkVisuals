@@ -2,7 +2,10 @@ package com.shxrkk.visuals;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Items;
 import net.minecraft.util.ActionResult;
@@ -13,7 +16,9 @@ import java.util.List;
 
 public enum Extra {
     DEATH("Точка смерти"), SLOTS("Свободные слоты"), LIGHT("Уровень света"),
-    NETHER("Коорд. Незера"), ARROWS("Счётчик стрел"), COMBO("Комбо");
+    NETHER("Коорд. Незера"), ARROWS("Счётчик стрел"), COMBO("Комбо"),
+    SPARKS("Цветные искры удара"), STEPS_COLOR("Цветной след"), GLOW("Свечение краёв"),
+    HOTBAR("Рамка хотбара"), CINEMA("Кинополосы");
 
     public final String title;
     Extra(String title) { this.title = title; }
@@ -26,22 +31,53 @@ public enum Extra {
     private static long comboTime;
 
     public static void register() {
+        HudRenderCallback.EVENT.register((ctx, counter) -> overlay(ctx));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClient && entity instanceof LivingEntity) {
                 long now = System.currentTimeMillis();
                 combo = now - comboTime < 3000 ? combo + 1 : 1;
                 comboTime = now;
+                if (SPARKS.on()) for (int i = 0; i < 14; i++)
+                    dust(entity.getX() + world.random.nextGaussian() * 0.35,
+                            entity.getBodyY(0.5) + world.random.nextGaussian() * 0.35,
+                            entity.getZ() + world.random.nextGaussian() * 0.35, 1f);
             }
             return ActionResult.PASS;
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null || mc.world == null) { death = null; combo = 0; return; }
             if (mc.player.hurtTime > 0) combo = 0;
+            if (STEPS_COLOR.on() && mc.player.isOnGround() && mc.player.age % 2 == 0
+                    && mc.player.getVelocity().horizontalLengthSquared() > 0.003)
+                dust(mc.player.getX(), mc.player.getY() + 0.1, mc.player.getZ(), 0.9f);
             if (!mc.player.isAlive()) {
                 death = mc.player.getBlockPos();
                 deathWorld = mc.world.getRegistryKey();
             }
         });
+    }
+
+    private static void dust(double x, double y, double z, float size) {
+        ShxrkkVisuals.spawningHit = true; // не скрывать через No Render
+        MinecraftClient.getInstance().particleManager.addParticle(
+                new DustParticleEffect(Theme.color() & 0xFFFFFF, size), x, y, z, 0, 0, 0);
+        ShxrkkVisuals.spawningHit = false;
+    }
+
+    private static void overlay(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.options.hudHidden) return;
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+        int rgb = Theme.color() & 0xFFFFFF;
+        if (GLOW.on()) {
+            ctx.fillGradient(0, 0, w, h / 6, 0x50000000 | rgb, rgb);
+            ctx.fillGradient(0, h - h / 6, w, h, rgb, 0x50000000 | rgb);
+        }
+        if (HOTBAR.on()) ctx.drawBorder(w / 2 - 93, h - 24, 186, 24, 0xFF000000 | rgb);
+        if (CINEMA.on()) {
+            ctx.fill(0, 0, w, h / 12, 0xFF000000);
+            ctx.fill(0, h - h / 12, w, h, 0xFF000000);
+        }
     }
 
     public static void lines(MinecraftClient mc, List<String> lines) {

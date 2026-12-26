@@ -12,6 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class SkyMixin {
     @Inject(method = "getSkyColor", at = @At("HEAD"), cancellable = true)
     private void shxrkk$sky(Vec3d cameraPos, float tickDelta, CallbackInfoReturnable<Integer> cir) {
-        if (Skins.skyColor() >= 0) cir.setReturnValue(0xFF000000 | Skins.skyColor());
+        int sky = Skins.skyColor();
+        if (sky < 0) return;
+        float day = Skins.daylight();
+        cir.setReturnValue(0xFF000000 | (int) ((sky >> 16 & 255) * day) << 16
+                | (int) ((sky >> 8 & 255) * day) << 8 | (int) ((sky & 255) * day));
     }
 }
