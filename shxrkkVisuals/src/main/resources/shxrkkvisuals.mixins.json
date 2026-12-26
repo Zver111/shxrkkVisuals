@@ -15,7 +15,8 @@
     "LookMixin",
     "CameraMixin",
     "ViewModelMixin",
-    "ZoomMixin"
+    "ZoomMixin",
+    "TotemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -37,6 +37,7 @@ public class ShxrkkVisuals implements ClientModInitializer {
         });
         AutoSwap.register();
         Effects.register();
+        Pvp.register();
         HudLayout.load();
         NoRender.load();
         Skins.load();

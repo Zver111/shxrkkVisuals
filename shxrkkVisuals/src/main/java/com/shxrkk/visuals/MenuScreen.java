@@ -22,12 +22,12 @@ public class MenuScreen extends Screen {
         if (tab == 1) return new int[]{7, 8, 9, 11, -7};
         if (tab == 3) return new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109};
         if (tab == 4) return new int[]{200, 201, 202, 203};
-        if (tab == 5) return new int[]{20, 300, 14, 15, 16, 17, 18, 19};
+        if (tab == 5) return new int[]{20, 300, 14, 15, 16, 17, 18, 19, 500, 501, 502, 503, 504};
         if (tab == 6) return new int[]{400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411};
         return new int[]{-1, -2, -3, -4, -5, -6, -8};
     }
 
-    private int step() { return tab == 6 ? 16 : 19; }
+    private int step() { return tab == 6 ? 16 : tab == 5 ? 15 : 19; }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -63,7 +63,12 @@ public class MenuScreen extends Screen {
             int id = rows[i];
             String name, value;
             int color;
-            if (id >= 400) {
+            if (id >= 500) {
+                PvpFx pvp = PvpFx.values()[id - 500];
+                name = pvp.title;
+                value = pvp.on() ? "ВКЛ" : "ВЫКЛ";
+                color = pvp.on() ? Theme.color() : GRAY;
+            } else if (id >= 400) {
                 Fx fx = Fx.values()[id - 400];
                 name = fx.title;
                 value = fx.on() ? "ВКЛ" : "ВЫКЛ";
@@ -141,7 +146,9 @@ public class MenuScreen extends Screen {
                 waiting = bindId(id);
                 return true;
             }
-            if (id >= 400) {
+            if (id >= 500) {
+                PvpFx.values()[id - 500].toggle();
+            } else if (id >= 400) {
                 Fx.values()[id - 400].toggle();
             } else if (id == 300) {
                 AutoSwap.nextPair();
