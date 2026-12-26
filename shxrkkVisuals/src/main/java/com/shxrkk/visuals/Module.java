@@ -8,7 +8,7 @@ import java.util.Properties;
 public enum Module {
     WATERMARK("Watermark"), ARRAY_LIST("ArrayList"), FPS("FPS"), COORDS("Coords"),
     KEYSTROKES("Keystrokes"), ARMOR("ArmorHUD"), TARGET("TargetHUD"),
-    CROSSHAIR("Crosshair"), HIT_PARTICLES("HitParticles"), CHINA_HAT("ChinaHat");
+    CROSSHAIR("Crosshair"), HIT_PARTICLES("HitParticles"), CHINA_HAT("ChinaHat"), INVENTORY("Inventory");
 
     public final String title;
     public boolean enabled = true;

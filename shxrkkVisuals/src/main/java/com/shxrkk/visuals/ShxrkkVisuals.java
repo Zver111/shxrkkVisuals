@@ -23,6 +23,7 @@ public class ShxrkkVisuals implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Module.load();
+        HudLayout.load();
         Skins.load();
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(

@@ -15,6 +15,7 @@ public class Hud {
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
 
         int y = 4;
+        push(ctx, 0);
         if (Module.WATERMARK.enabled) y = line(ctx, "shxrkkVisuals", y, ACCENT);
         if (Module.FPS.enabled) y = line(ctx, "FPS: " + mc.getCurrentFps(), y, WHITE);
         if (Module.COORDS.enabled) {
@@ -23,6 +24,9 @@ public class Hud {
             line(ctx, pos, y, WHITE);
         }
 
+        ctx.getMatrices().pop();
+
+        push(ctx, 1);
         if (Module.ARRAY_LIST.enabled) {
             int ay = 4;
             for (Module m : Module.values()) {
@@ -34,6 +38,9 @@ public class Hud {
             }
         }
 
+        ctx.getMatrices().pop();
+
+        push(ctx, 2);
         if (Module.KEYSTROKES.enabled) {
             key(ctx, mc.options.forwardKey, "W", 26, h - 70, 20);
             key(ctx, mc.options.leftKey, "A", 4, h - 48, 20);
@@ -42,16 +49,39 @@ public class Hud {
             key(ctx, mc.options.jumpKey, "SPACE", 4, h - 26, 64);
         }
 
+        ctx.getMatrices().pop();
+
+        push(ctx, 3);
         if (Module.ARMOR.enabled) {
-            int x = w / 2 + 95;
+            int ay = h - 20;
             for (ItemStack stack : mc.player.getArmorItems()) {
                 if (stack.isEmpty()) continue;
-                ctx.drawItem(stack, x, h - 20);
-                ctx.drawStackOverlay(mc.textRenderer, stack, x, h - 20);
-                x += 18;
+                ctx.drawItem(stack, w / 2 + 95, ay);
+                if (stack.isDamageable()) {
+                    int left = stack.getMaxDamage() - stack.getDamage();
+                    float part = (float) left / stack.getMaxDamage();
+                    int color = part > 0.5f ? 0xFF55FF55 : part > 0.2f ? 0xFFFFFF55 : 0xFFFF5555;
+                    ctx.drawTextWithShadow(mc.textRenderer, String.valueOf(left), w / 2 + 114, ay + 4, color);
+                }
+                ay -= 18;
             }
         }
+        ctx.getMatrices().pop();
 
+        push(ctx, 5);
+        if (Module.INVENTORY.enabled) {
+            int ix = w / 2 - 82, iy = h - 118;
+            ctx.fill(ix, iy, ix + 164, iy + 56, BG);
+            for (int i = 0; i < 27; i++) {
+                ItemStack stack = mc.player.getInventory().getStack(i + 9);
+                int sx = ix + 2 + (i % 9) * 18, sy = iy + 2 + (i / 9) * 18;
+                ctx.drawItem(stack, sx, sy);
+                ctx.drawStackOverlay(mc.textRenderer, stack, sx, sy);
+            }
+        }
+        ctx.getMatrices().pop();
+
+        push(ctx, 4);
         if (Module.TARGET.enabled && mc.targetedEntity instanceof LivingEntity target) {
             int x = w / 2 + 12, ty = h / 2 + 12;
             float hp = Math.max(0, Math.min(1, target.getHealth() / target.getMaxHealth()));
@@ -61,6 +91,8 @@ public class Hud {
             ctx.fill(x + 5, ty + 20, x + 5 + (int) (100 * hp), ty + 25, ACCENT);
         }
 
+        ctx.getMatrices().pop();
+
         if (Module.CROSSHAIR.enabled && mc.options.getPerspective().isFirstPerson()) {
             int cx = w / 2, cy = h / 2;
             ctx.fill(cx - 7, cy, cx - 2, cy + 1, ACCENT);
@@ -68,6 +100,11 @@ public class Hud {
             ctx.fill(cx, cy - 7, cx + 1, cy - 2, ACCENT);
             ctx.fill(cx, cy + 3, cx + 1, cy + 8, ACCENT);
         }
+    }
+
+    private static void push(DrawContext ctx, int element) {
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(HudLayout.x[element], HudLayout.y[element], 0);
     }
 
     private static int line(DrawContext ctx, String text, int y, int color) {
