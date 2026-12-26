@@ -23,6 +23,13 @@ public class ShxrkkVisuals implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Module.load();
+        Config.load();
+        KeyBinding freeLook = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "FreeLook (держать)", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "shxrkkVisuals"));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Binds.tick(mc);
+            FreeLook.tick(mc, freeLook.isPressed());
+        });
         HudLayout.load();
         NoRender.load();
         Skins.load();

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render"};
+    private static final String[] TABS = {"HUD", "Визуалы", "Скины", "No Render", "Руки"};
     private static final int ACCENT = 0xFF55FFFF, PANEL = 0xF0121218, ROW = 0xFF1E1E28,
             HOVER = 0xFF2A2A38, WHITE = 0xFFFFFFFF, GRAY = 0xFF8A8A99;
     private static int tab;
@@ -21,6 +21,7 @@ public class MenuScreen extends Screen {
         if (tab == 0) return new int[]{0, 1, 2, 3, 4, 5, 6, 10};
         if (tab == 1) return new int[]{7, 8, 9, 11, -7};
         if (tab == 3) return new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109};
+        if (tab == 4) return new int[]{200, 201, 202, 203};
         return new int[]{-1, -2, -3, -4, -5, -6, -8};
     }
 
@@ -55,7 +56,11 @@ public class MenuScreen extends Screen {
             int id = rows[i];
             String name, value;
             int color;
-            if (id >= 100) {
+            if (id >= 200) {
+                name = HANDS[id - 200];
+                value = "" + Config.get("vm" + (id - 200), 0);
+                color = ACCENT;
+            } else if (id >= 100) {
                 NoRender n = NoRender.values()[id - 100];
                 name = n.title;
                 value = n.on ? "ВКЛ" : "ВЫКЛ";
@@ -70,6 +75,13 @@ public class MenuScreen extends Screen {
                 name = Skins.NAMES[s];
                 value = Skins.COLORS[Skins.choice[s]];
                 color = Skins.choice[s] > 0 ? ACCENT : GRAY;
+            }
+            if (waiting != null && waiting.equals(bindId(id))) {
+                value = "жми клавишу...";
+                color = 0xFFFFFF55;
+            } else if (bindId(id) != null && Config.get(bindId(id), -1) >= 0) {
+                name += " [" + net.minecraft.client.util.InputUtil.fromKeyCode(Config.get(bindId(id), -1), 0)
+                        .getLocalizedText().getString() + "]";
             }
             ctx.drawTextWithShadow(textRenderer, name, rx + 8, ry + 5, WHITE);
             ctx.drawTextWithShadow(textRenderer, value, x + 304 - textRenderer.getWidth(value), ry + 5, color);
@@ -105,7 +117,14 @@ public class MenuScreen extends Screen {
             int ry = y + 36 + i * 19;
             if (mouseX < x + 96 || mouseX >= x + 312 || mouseY < ry || mouseY >= ry + 18) continue;
             int id = rows[i];
-            if (id >= 100) {
+            if (button == 2) {
+                waiting = bindId(id);
+                return true;
+            }
+            if (id >= 200) {
+                String key = "vm" + (id - 200);
+                Config.set(key, Math.max(-5, Math.min(5, Config.get(key, 0) + (button == 1 ? -1 : 1))));
+            } else if (id >= 100) {
                 NoRender n = NoRender.values()[id - 100];
                 n.on = !n.on;
                 NoRender.save();
@@ -122,6 +141,23 @@ public class MenuScreen extends Screen {
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static final String[] HANDS = {"Вбок", "Вверх", "Вперёд", "Размер"};
+    private String waiting;
+
+    private String bindId(int id) {
+        if (id >= 100 && id < 200) return "N:" + NoRender.values()[id - 100].name();
+        return id >= 0 && id < 100 ? "M:" + Module.values()[id].name() : null;
+    }
+
+    // Esc или Delete убирают бинд
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (waiting == null) return super.keyPressed(keyCode, scanCode, modifiers);
+        Config.set(waiting, keyCode == 256 || keyCode == 261 ? -1 : keyCode);
+        waiting = null;
+        return true;
     }
 
     @Override

@@ -11,7 +11,10 @@
     "BossBarMixin",
     "HudCleanMixin",
     "ParticleMixin",
-    "GlowMixin"
+    "GlowMixin",
+    "LookMixin",
+    "CameraMixin",
+    "ViewModelMixin"
   ],
   "injectors": {
     "defaultRequire": 0
