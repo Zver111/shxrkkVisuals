@@ -23,6 +23,7 @@ public class ShxrkkVisuals implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Module.load();
+        TitleArt.register();
         Config.load();
         KeyBinding freeLook = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "FreeLook (держать)", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "shxrkkVisuals"));
