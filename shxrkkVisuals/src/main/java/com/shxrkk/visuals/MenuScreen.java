@@ -18,8 +18,8 @@ public class MenuScreen extends Screen {
     private static final int GALLERY = 0, THEME = 1, HUD = 2, SURVIVAL = 3, PVP = 4,
             VISUALS = 5, FX = 6, SKINS = 7, NORENDER = 8, HANDS = 9;
     private static final String[] GROUPS = {"Мечи", "Булавы", "Тотемы", "Броня"};
-    private static final int PANEL = 0xF20E1018, SIDE = 0xFF141724, CARD = 0xFF1B1F2F,
-            HOVER = 0xFF282E45, WHITE = 0xFFFFFFFF, GRAY = 0xFF8C92A8, TOP = 46;
+    private static final int PANEL = 0xF2131318, SIDE = 0xFF18181F, CARD = 0xFF1C1C24,
+            HOVER = 0xFF262632, WHITE = 0xFFFFFFFF, GRAY = 0xFF8C92A8, TOP = 46;
 
     private enum Kind { HEADER, TOGGLE, VALUE, SLIDER, TILE }
 
@@ -160,6 +160,8 @@ public class MenuScreen extends Screen {
                             null, button -> Plus.load(id)));
                 }
                 list.add(value("Сохранить в текущий", "»", true, null, button -> Plus.save()));
+                list.add(header("Liquid Glass"));
+                for (Glass g : Glass.values()) toggle(list, "G:" + g.name(), g.title, g.on(), null, g::toggle);
                 list.add(header("Новое"));
                 toggle(list, "W:notify", "Уведомления", Plus.notifications(), null, () -> Plus.flip("notify", Plus.notifications()));
                 toggle(list, "W:hotbar", "Красивый хотбар", Plus.hotbar(), null, () -> Plus.flip("hotbar", Plus.hotbar()));
@@ -268,11 +270,7 @@ public class MenuScreen extends Screen {
     }
 
     private static void round(DrawContext ctx, int x, int y, int w, int h, int color) {
-        ctx.fill(x + 2, y, x + w - 2, y + h, color);
-        ctx.fill(x + 1, y + 1, x + 2, y + h - 1, color);
-        ctx.fill(x + w - 2, y + 1, x + w - 1, y + h - 1, color);
-        ctx.fill(x, y + 2, x + 1, y + h - 2, color);
-        ctx.fill(x + w - 1, y + 2, x + w, y + h - 2, color);
+        Ui.glass(ctx, x, y, w, h, color);
     }
 
     private static int alpha(int color, int a) { return a << 24 | color & 0xFFFFFF; }
@@ -291,9 +289,9 @@ public class MenuScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         int x = left(), y = top(), w = pw(), h = ph(), accent = Theme.color();
 
-        round(ctx, x - 1, y - 1, w + 2, h + 2, alpha(accent, 90));
         round(ctx, x, y, w, h, PANEL);
-        ctx.fill(x + 2, y + 2, x + 98, y + h - 2, SIDE);
+        Ui.shine(ctx, x, y, w, h, mouseX, mouseY);
+        round(ctx, x + 2, y + 2, 96, h - 4, SIDE);
         ctx.fillGradient(x + 2, y + 2, x + 98, y + 30, alpha(accent, 80), alpha(accent, 0));
         text(ctx, "shxrkkVisuals", x + 12, y + 11, accent);
 

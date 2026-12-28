@@ -15,7 +15,7 @@ public class Theme {
     private static final int[] SKY = {0x4FA8B8, 0x4B2A72, 0x6E1E24, 0xB8863A, 0x3C7A52, 0xC2689A,
             0x23428F, 0xC2602A, 0xD8DEE6, 0x767C86, 0x1C1D24, 0x3E1020, 0x7FC8B0, 0x4B2A72};
 
-    public static int index() { return Math.floorMod(Config.get("theme", 0), COLORS.length); }
+    public static int index() { return Math.floorMod(Config.get("theme", 1), COLORS.length); }
     private static boolean rainbow() { return index() == COLORS.length - 1; }
     private static int hue(float saturation, float value) {
         return MathHelper.hsvToRgb((System.currentTimeMillis() % 6000) / 6000f, saturation, value) & 0xFFFFFF;
