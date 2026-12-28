@@ -38,7 +38,7 @@ public class Hud {
             list.sort((a, b) -> mc.textRenderer.getWidth(b.title) - mc.textRenderer.getWidth(a.title));
             for (Module m : list) {
                 int tw = mc.textRenderer.getWidth(m.title);
-                ctx.fill(w - tw - 8, ay - 2, w, ay + 9, BG);
+                Ui.glass(ctx, w - tw - 10, ay - 2, tw + 14, 11, 0xD0121219);
                 ctx.fill(w - 2, ay - 2, w, ay + 9, Theme.color());
                 ctx.drawTextWithShadow(mc.textRenderer, m.title, w - tw - 4, ay, Theme.color());
                 ay += 11;
@@ -141,13 +141,14 @@ public class Hud {
     }
 
     private static int line(DrawContext ctx, String text, int y, int color) {
+        Ui.glass(ctx, 1, y - 2, MinecraftClient.getInstance().textRenderer.getWidth(text) + 8, 11, 0xC0121219);
         ctx.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, text, 4, y, color);
         return y + 11;
     }
 
     private static void key(DrawContext ctx, KeyBinding key, String name, int x, int y, int width) {
         boolean down = key.isPressed();
-        ctx.fill(x, y, x + width, y + 20, down ? Theme.color() : BG);
+        Ui.glass(ctx, x, y, width, 20, down ? Theme.color() : 0xD0121219);
         ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, name,
                 x + width / 2, y + 6, WHITE);
     }

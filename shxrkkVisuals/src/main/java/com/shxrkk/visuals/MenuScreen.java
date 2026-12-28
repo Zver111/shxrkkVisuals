@@ -182,6 +182,8 @@ public class MenuScreen extends Screen {
                 list.add(value("Свап", AutoSwap.pairName(), true, null, button -> AutoSwap.nextPair()));
                 modules(list, 14, 15, 16, 17, 18, 19);
                 for (PvpFx p : PvpFx.values()) toggle(list, "P:" + p.name(), p.title, p.on(), null, p::toggle);
+                list.add(header("Дуэль"));
+                for (Duel d : Duel.values()) toggle(list, "D:" + d.name(), d.title, d.on(), null, d::toggle);
                 list.add(header("Бинды на предметы"));
                 toggle(list, "C:quick", "Быстрый бросок", ItemBinds.quick(), null,
                         () -> Config.set("quick", ItemBinds.quick() ? 0 : 1));

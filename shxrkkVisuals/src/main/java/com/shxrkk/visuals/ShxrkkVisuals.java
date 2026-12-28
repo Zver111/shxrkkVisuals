@@ -29,6 +29,7 @@ public class ShxrkkVisuals implements ClientModInitializer {
         Plus.register();
         Glass.register();
         More.register();
+        Duel.register();
         Zoom.key = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Zoom (держать)", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "shxrkkVisuals"));
         Config.load();

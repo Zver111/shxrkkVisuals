@@ -80,6 +80,7 @@ public class Plus {
         map.put("W:cape", new Flag("Плащ", cape(), () -> flip("cape", cape())));
         for (Glass g : Glass.values()) map.put("G:" + g.name(), new Flag(g.title, g.on(), g::toggle));
         for (More x : More.values()) map.put("Q:" + x.name(), new Flag(x.title, x.on(), x::toggle));
+        for (Duel d : Duel.values()) map.put("D:" + d.name(), new Flag(d.title, d.on(), d::toggle));
         return map;
     }
 
