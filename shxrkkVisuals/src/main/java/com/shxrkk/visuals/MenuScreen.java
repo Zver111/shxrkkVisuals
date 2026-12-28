@@ -160,6 +160,8 @@ public class MenuScreen extends Screen {
                             null, button -> Plus.load(id)));
                 }
                 list.add(value("Сохранить в текущий", "»", true, null, button -> Plus.save()));
+                list.add(header("Новый пак (J — фоторежим)"));
+                for (More x : More.values()) toggle(list, "Q:" + x.name(), x.title, x.on(), null, x::toggle);
                 list.add(header("Liquid Glass"));
                 for (Glass g : Glass.values()) toggle(list, "G:" + g.name(), g.title, g.on(), null, g::toggle);
                 list.add(header("Новое"));

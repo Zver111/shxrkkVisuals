@@ -79,6 +79,7 @@ public class Plus {
         map.put("W:hotbar", new Flag("Красивый хотбар", hotbar(), () -> flip("hotbar", hotbar())));
         map.put("W:cape", new Flag("Плащ", cape(), () -> flip("cape", cape())));
         for (Glass g : Glass.values()) map.put("G:" + g.name(), new Flag(g.title, g.on(), g::toggle));
+        for (More x : More.values()) map.put("Q:" + x.name(), new Flag(x.title, x.on(), x::toggle));
         return map;
     }
 

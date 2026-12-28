@@ -24,7 +24,10 @@ public class TitleArt {
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (screen instanceof TitleScreen)
-                ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> logo(ctx));
+                ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> {
+                    logo(ctx);
+                    buttons(ctx, s);
+                });
         });
     }
 
@@ -92,6 +95,27 @@ public class TitleArt {
                 int y = (int) (sy + row * size + Math.sin(time * 5 + col * 0.25) * size * (24 - col) / 16.0);
                 ctx.fill(x, y, x + size, y + size, alpha << 24 | color);
             }
+        }
+    }
+
+    // стеклянные кнопки поверх ванильных
+    private static void buttons(DrawContext ctx, net.minecraft.client.gui.screen.Screen screen) {
+        var font = MinecraftClient.getInstance().textRenderer;
+        for (var b : net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen)) {
+            if (!b.visible) continue;
+            int x = b.getX(), y = b.getY(), w = b.getWidth(), h = b.getHeight();
+            boolean hover = b.isHovered();
+            if (w < 50) {   // маленькие кнопки с значками: только рамка
+                ctx.drawBorder(x - 1, y - 1, w + 2, h + 2, hover ? Theme.color() : 0x80FFFFFF);
+                continue;
+            }
+            Ui.glass(ctx, x, y, w, h, hover ? 0xF5262638 : 0xF0121219);
+            if (hover) {
+                ctx.fill(x + 8, y + h - 2, x + w - 8, y + h - 1, Theme.color());
+                ctx.fill(x + 4, y + 6, x + 6, y + h - 6, Theme.color());
+            }
+            ctx.drawCenteredTextWithShadow(font, b.getMessage(), x + w / 2, y + (h - 8) / 2,
+                    hover ? 0xFFFFFFFF : 0xFFC8C8D8);
         }
     }
 

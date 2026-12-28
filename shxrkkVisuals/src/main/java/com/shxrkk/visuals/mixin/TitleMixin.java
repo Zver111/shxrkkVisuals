@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // океан вместо панорамы во всех меню и при загрузке мира
-@Mixin(Screen.class)
+@Mixin({Screen.class, net.minecraft.client.gui.screen.TitleScreen.class})
 public class TitleMixin {
     @Inject(method = "renderPanoramaBackground", at = @At("HEAD"), cancellable = true, require = 0)
     private void shxrkk$ocean(DrawContext context, float delta, CallbackInfo ci) {
